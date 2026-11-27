@@ -8281,12 +8281,12 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
   // Necesita el Worker de la carpeta intercambios-worker (ver LEEME.md). La URL se fija aquí:
   var TRADE_DEFAULT_URL = 'https://pokedex-cambios.danicrevi95.workers.dev';
   var TRADE_CFG_KEY = 'pokecheck_trade_cfg_v2';
-  var tradeCfg = { id: '', token: '', alias: '', contact: '', sig: '', hidden: false, pubAt: 0 };
+  var tradeCfg = { id: '', token: '', alias: '', contact: '', contactPublic: false, sig: '', hidden: false, pubAt: 0 };
   try {
     var _tc = JSON.parse(localStorage.getItem(TRADE_CFG_KEY) || 'null');
     if (_tc && typeof _tc === 'object') {
       tradeCfg.id = String(_tc.id || ''); tradeCfg.token = String(_tc.token || ''); tradeCfg.alias = String(_tc.alias || '');
-      tradeCfg.contact = String(_tc.contact || ''); tradeCfg.sig = String(_tc.sig || '');
+      tradeCfg.contact = String(_tc.contact || ''); tradeCfg.contactPublic = !!_tc.contactPublic; tradeCfg.sig = String(_tc.sig || '');
       tradeCfg.hidden = !!_tc.hidden; tradeCfg.pubAt = +_tc.pubAt || 0;
     }
   } catch (e) {}
@@ -8312,7 +8312,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
   }
   function tradeLeave() { tradeToken_++; }
   function tradeForget() {
-    tradeCfg = { id: '', token: '', alias: '', contact: '', sig: '', hidden: false, pubAt: 0 };
+    tradeCfg = { id: '', token: '', alias: '', contact: '', contactPublic: false, sig: '', hidden: false, pubAt: 0 };
     tradeCache = null; saveTradeCfg();
   }
   function tradeTime(ts) {
@@ -8334,6 +8334,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
   }
   function tradeNote(parent, text, isError) {
     var p = shopEl('p', 'tcg-add-status' + (isError ? ' is-error' : ''), text);
+    p.setAttribute('role', 'status'); p.setAttribute('aria-live', 'polite');
     parent.appendChild(p);
     return p;
   }
@@ -8418,7 +8419,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
   }
   function tradeContactEl(contact) {
     var p = shopEl('p', 'tl-contact');
-    if (!contact) { p.textContent = 'No ha dejado datos de contacto.'; return p; }
+    if (!contact) { p.textContent = 'Contacto no compartido públicamente.'; return p; }
     p.appendChild(document.createTextNode('Contacto: '));
     var href = '';
     if (/^https:\/\//i.test(contact)) href = contact;
@@ -8455,17 +8456,21 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
     hero.appendChild(shopEl('h2', null, 'Intercambios'));
     hero.appendChild(shopEl('p', null, 'Elige un alias y publica las cartas que ofreces y las que buscas. La app cruza las listas y te dice con quién puedes cambiar.'));
     var ul = document.createElement('ul');
-    ['Ofrezco: tus repetidas o las copias que marques para cambio.', 'Busco: tus cartas guardadas que a\u00fan no tienes.', 'Contacto opcional: lo que escribas lo ver\u00e1 cualquier usuario de la app.'].forEach(function(t) { ul.appendChild(shopEl('li', null, t)); });
+    ['Ofrezco: tus repetidas o las copias que marques para cambio.', 'Busco: tus cartas guardadas que a\u00fan no tienes.', 'Contacto opcional: solo se mostrar\u00e1 públicamente si lo autorizas.'].forEach(function(t) { ul.appendChild(shopEl('li', null, t)); });
     hero.appendChild(ul);
     var msg = shopEl('p', 'tcg-add-status', ''); msg.hidden = true;
     if (notice) { msg.textContent = notice; msg.hidden = false; }
     var alias = tradeField(hero, 'Alias (3-24 caracteres)', '', 24);
     var contact = tradeField(hero, 'Contacto opcional (ej. Instagram @usuario)', '', 120);
+    var contactPublicLabel = shopEl('label', 'toggle'); contactPublicLabel.style.margin = '8px 0 4px'; contactPublicLabel.style.display = 'flex'; contactPublicLabel.style.gap = '8px'; contactPublicLabel.style.alignItems = 'center';
+    var contactPublic = document.createElement('input'); contactPublic.type = 'checkbox'; contactPublic.checked = false;
+    contactPublicLabel.appendChild(contactPublic); contactPublicLabel.appendChild(shopEl('span', 'toggle-label', 'Mostrar mi contacto públicamente'));
+    hero.appendChild(contactPublicLabel);
     var create = tradeButton('Crear mi perfil', 'shop-refresh-btn', function() {
       msg.hidden = true; create.disabled = true;
       tradeCfg.token = '';
-      tradeApi('/register', 'POST', { alias: alias.value.trim(), contact: contact.value.trim() }).then(function(d) {
-        tradeCfg.id = d.id; tradeCfg.token = d.token; tradeCfg.alias = d.alias; tradeCfg.contact = contact.value.trim();
+      tradeApi('/register', 'POST', { alias: alias.value.trim(), contact: contact.value.trim(), contactPublic: contactPublic.checked }).then(function(d) {
+        tradeCfg.id = d.id; tradeCfg.token = d.token; tradeCfg.alias = d.alias; tradeCfg.contact = contact.value.trim(); tradeCfg.contactPublic = contactPublic.checked;
         tradeCfg.sig = ''; tradeCfg.hidden = false; saveTradeCfg();
         tradeSection = 'mine'; renderTradeMain('mine');
       }).catch(function(e) { msg.textContent = e.message; msg.classList.add('is-error'); msg.hidden = false; create.disabled = false; });
@@ -8483,7 +8488,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
       var t = code.value.trim(); if (!t) return;
       tradeCfg.token = t;
       tradeApi('/me', 'GET').then(function(d) {
-        tradeCfg.id = d.id; tradeCfg.alias = d.alias; tradeCfg.contact = d.contact || ''; tradeCfg.hidden = !!d.hidden; tradeCfg.sig = ''; saveTradeCfg();
+        tradeCfg.id = d.id; tradeCfg.alias = d.alias; tradeCfg.contact = d.contact || ''; tradeCfg.contactPublic = !!d.contactPublic; tradeCfg.hidden = !!d.hidden; tradeCfg.sig = ''; saveTradeCfg();
         tradeSection = 'match'; renderTradeMain('match');
       }).catch(function(e) { tradeCfg.token = ''; rmsg.textContent = e.status === 401 ? 'Ese c\u00f3digo no es v\u00e1lido.' : e.message; rmsg.classList.add('is-error'); rmsg.hidden = false; });
     }));
@@ -8619,6 +8624,15 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
       tradeApi('/me', 'PUT', { contact: v }).then(function() { tradeCfg.contact = v; saveTradeCfg(); say('Contacto guardado.'); })
         .catch(function(e) { if (!tradeAuthFailed(e)) say(e.message, true); });
     }));
+    var contactPublicLab = shopEl('label', 'toggle'); contactPublicLab.style.margin = '8px 0 4px'; contactPublicLab.style.display = 'flex'; contactPublicLab.style.gap = '8px'; contactPublicLab.style.alignItems = 'center';
+    var contactPublicCb = document.createElement('input'); contactPublicCb.type = 'checkbox'; contactPublicCb.checked = !!tradeCfg.contactPublic;
+    contactPublicLab.appendChild(contactPublicCb); contactPublicLab.appendChild(shopEl('span', 'toggle-label', 'Mostrar mi contacto públicamente'));
+    contactPublicCb.addEventListener('change', function() {
+      var next = contactPublicCb.checked;
+      tradeApi('/me', 'PUT', { contactPublic: next }).then(function() { tradeCfg.contactPublic = next; saveTradeCfg(); say(next ? 'Tu contacto se mostrará a otros usuarios.' : 'Tu contacto ha quedado privado.'); })
+        .catch(function(e) { contactPublicCb.checked = !next; if (!tradeAuthFailed(e)) say(e.message, true); });
+    });
+    hero.appendChild(contactPublicLab);
     var lab = shopEl('label', 'toggle'); lab.style.margin = '12px 0 4px'; lab.style.display = 'flex'; lab.style.gap = '8px'; lab.style.alignItems = 'center';
     var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !tradeCfg.hidden;
     lab.appendChild(cb); lab.appendChild(shopEl('span', 'toggle-label', 'Mi lista es visible para los dem\u00e1s'));
