@@ -8281,7 +8281,10 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
   // Necesita el Worker de la carpeta intercambios-worker (ver LEEME.md). La URL se fija aquí:
   var TRADE_DEFAULT_URL = 'https://pokedex-cambios.danicrevi95.workers.dev';
   var TRADE_CFG_KEY = 'pokecheck_trade_cfg_v2';
+  var TRADE_DONE_KEY = 'pokecheck_trade_done_v1';
   var tradeCfg = { id: '', token: '', alias: '', contact: '', contactPublic: false, sig: '', hidden: false, pubAt: 0 };
+  var tradeDone = {};
+  try { var _td = JSON.parse(localStorage.getItem(TRADE_DONE_KEY) || '{}'); if (_td && typeof _td === 'object') tradeDone = _td; } catch (e) {}
   try {
     var _tc = JSON.parse(localStorage.getItem(TRADE_CFG_KEY) || 'null');
     if (_tc && typeof _tc === 'object') {
@@ -8291,6 +8294,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
     }
   } catch (e) {}
   function saveTradeCfg() { try { localStorage.setItem(TRADE_CFG_KEY, JSON.stringify(tradeCfg)); } catch (e) {} }
+  function saveTradeDone() { try { localStorage.setItem(TRADE_DONE_KEY, JSON.stringify(tradeDone)); } catch (e) {} }
   var tradeRootEl = document.getElementById('trade-root');
   var tradeSection = 'match';
   var tradeCache = null;       // { sig, offers, wants } de la última lista construida
@@ -8538,7 +8542,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
       status.textContent = ms.length + ' persona' + (ms.length === 1 ? '' : 's') + ' con coincidencias' + (perfect ? ' \u00b7 ' + perfect + ' con intercambio de ida y vuelta' : '') + '.';
       ms.forEach(function(m) {
         var both = m.haveN > 0 && m.wantN > 0;
-        list.appendChild(tradeRow(m.alias, both ? 'Ida y vuelta' : '', [
+        list.appendChild(tradeRow(m.alias, tradeDone[m.id] ? 'Completado' : (both ? 'Ida y vuelta' : ''), [
           m.haveN ? 'Tiene ' + m.haveN + ' que buscas: ' + tradeNames(m.have, m.haveN) : '',
           m.wantN ? 'Busca ' + m.wantN + ' que ofreces: ' + tradeNames(m.want, m.wantN) : ''
         ], function() { renderTradeUser(m.id, 'match'); }));
@@ -8564,7 +8568,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
         status.classList.remove('is-error');
         status.textContent = us.length ? us.length + ' persona' + (us.length === 1 ? '' : 's') : (q ? 'Nadie con ese alias.' : 'Todav\u00eda no hay nadie m\u00e1s con una lista publicada.');
         us.forEach(function(u) {
-          list.appendChild(tradeRow(u.alias, '', ['Ofrece ' + u.offers + ' \u00b7 Busca ' + u.wants + ' \u00b7 ' + tradeTime(u.updated)], function() { renderTradeUser(u.id, 'people'); }));
+          list.appendChild(tradeRow(u.alias, tradeDone[u.id] ? 'Completado' : '', ['Ofrece ' + u.offers + ' \u00b7 Busca ' + u.wants + ' \u00b7 ' + tradeTime(u.updated)], function() { renderTradeUser(u.id, 'people'); }));
         });
       }).catch(function(e) {
         if (my !== tradeToken_) return;
@@ -8580,6 +8584,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
     var my = tradeToken_ + 1; tradeLeave(); my = tradeToken_; tradeClear();
     var head = shopEl('div', 'trade-head');
     head.appendChild(tradeButton('\u2039 Volver', 'shop-chip', function() { renderTradeMain(from || 'match'); }));
+    head.appendChild(tradeButton(tradeDone[id] ? 'Reabrir intercambio' : 'Marcar como completado', 'shop-chip', function() { tradeDone[id] = tradeDone[id] ? 0 : Date.now(); saveTradeDone(); renderTradeUser(id, from); }));
     tradeRootEl.appendChild(head);
     var box = shopEl('div'); tradeRootEl.appendChild(box);
     var status = tradeNote(box, 'Cargando\u2026');
