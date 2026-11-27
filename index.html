@@ -8296,6 +8296,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
   function saveTradeCfg() { try { localStorage.setItem(TRADE_CFG_KEY, JSON.stringify(tradeCfg)); } catch (e) {} }
   function saveTradeDone() { try { localStorage.setItem(TRADE_DONE_KEY, JSON.stringify(tradeDone)); } catch (e) {} }
   var tradeRootEl = document.getElementById('trade-root');
+  var tradeBadgeEl = document.getElementById('trade-tab-badge');
   var tradeSection = 'match';
   var tradeCache = null;       // { sig, offers, wants } de la última lista construida
   var tradePublishing = null;  // promesa en curso (evita publicar dos veces a la vez)
@@ -8314,10 +8315,19 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
       });
     }, function() { throw new Error('No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.'); });
   }
+  function tradeRefreshBadge() {
+    if (!tradeBadgeEl) return;
+    if (!tradeRegistered()) { tradeBadgeEl.hidden = true; tradeBadgeEl.textContent = ''; return; }
+    tradeApi('/contacts', 'GET').then(function(d) {
+      var unread = (d.messages || []).filter(function(m) { return !m.read; }).length;
+      tradeBadgeEl.hidden = unread < 1; tradeBadgeEl.textContent = unread > 99 ? '99+' : String(unread);
+    }).catch(function() { tradeBadgeEl.hidden = true; });
+  }
   function tradeLeave() { tradeToken_++; }
   function tradeForget() {
     tradeCfg = { id: '', token: '', alias: '', contact: '', contactPublic: false, sig: '', hidden: false, pubAt: 0 };
     tradeCache = null; saveTradeCfg();
+    if (tradeBadgeEl) { tradeBadgeEl.hidden = true; tradeBadgeEl.textContent = ''; }
   }
   function tradeTime(ts) {
     var d = new Date(ts), now = new Date();
@@ -8508,6 +8518,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
 
   // --- Pantalla principal con tres secciones ---
   function renderTradeMain(section) {
+    tradeRefreshBadge();
     tradeLeave(); tradeClear();
     tradeSection = section || 'match';
     var seg = shopEl('div', 'trade-seg');
@@ -8724,9 +8735,11 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
   }
 
   function tradeOnEnter() {
+    tradeRefreshBadge();
     if (!tradeRegistered()) { renderTradeWelcome(); return; }
     renderTradeMain(tradeSection || 'match');
   }
+  setTimeout(tradeRefreshBadge, 1200);
 
   // CSV de repetidas pensado para Google Sheets: la primera columna lleva =IMAGE(url), así que al
   // importarlo en una hoja de cálculo cada carta se ve como imagen y se puede compartir por enlace.
