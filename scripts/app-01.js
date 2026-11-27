@@ -1,0 +1,1 @@
+try{document.documentElement.setAttribute("data-style","snkrs")}catch(e){document.documentElement.setAttribute("data-style","snkrs")}
