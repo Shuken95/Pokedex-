@@ -8429,6 +8429,12 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
       a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = contact;
       p.appendChild(a);
     } else { var b = document.createElement('b'); b.textContent = contact; p.appendChild(b); }
+    var copy = shopEl('button', 'shop-chip', 'Copiar contacto'); copy.type = 'button'; copy.style.marginLeft = '8px'; copy.setAttribute('aria-label', 'Copiar contacto público');
+    copy.addEventListener('click', function() {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(contact).then(function() { copy.textContent = 'Copiado'; }, function() { window.prompt('Contacto público:', contact); });
+      else window.prompt('Contacto público:', contact);
+    });
+    p.appendChild(copy);
     return p;
   }
   function tradeRow(title, badge, lines, fn) {
