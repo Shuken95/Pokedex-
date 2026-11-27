@@ -8644,6 +8644,8 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
     tradeApi('/contacts', 'GET').then(function(d) {
       var messages = d.messages || [];
       if (!messages.length) return;
+      var unread = messages.filter(function(m) { return !m.read; });
+      if (unread.length) Promise.all(unread.map(function(m) { return tradeApi('/contact/' + encodeURIComponent(m.id), 'PUT').catch(function() {}); })).then(tradeRefreshBadge);
       parent.appendChild(shopEl('h3', 'trade-h', 'Mensajes privados'));
       messages.forEach(function(m) {
         var label = m.read ? '' : 'Nuevo';
