@@ -8594,6 +8594,15 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
       var hero = shopEl('div', 'trade-hero');
       hero.appendChild(shopEl('h2', null, u.alias));
       hero.appendChild(tradeContactEl(u.contact));
+      var contactActions = shopEl('div', 'trade-actions');
+      var contactBtn = tradeButton('Enviar mensaje privado', 'shop-chip', function() {
+        var message = window.prompt('Escribe un mensaje privado para ' + u.alias + ':', 'Hola, me interesa intercambiar contigo.');
+        if (!message || !message.trim()) return;
+        contactBtn.disabled = true;
+        tradeApi('/contact', 'POST', { toId: id, message: message.trim() }).then(function() { contactBtn.textContent = 'Mensaje enviado'; })
+          .catch(function(e) { contactBtn.disabled = false; window.alert(e.message); });
+      });
+      contactActions.appendChild(contactBtn); hero.appendChild(contactActions);
       hero.appendChild(shopEl('p', null, 'Lista actualizada ' + tradeTime(u.updated) + '.'));
       box.appendChild(hero);
       var myWants = {}, myOffers = {};
@@ -8618,6 +8627,25 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
       if (tradeAuthFailed(e)) return;
       status.textContent = e.message; status.classList.add('is-error');
     });
+  }
+
+  function renderTradeInbox(parent) {
+    tradeApi('/contacts', 'GET').then(function(d) {
+      var messages = d.messages || [];
+      if (!messages.length) return;
+      parent.appendChild(shopEl('h3', 'trade-h', 'Mensajes privados'));
+      messages.forEach(function(m) {
+        var label = m.read ? '' : 'Nuevo';
+        var row = tradeRow(m.alias, label, [m.message, tradeTime(m.created)], function() {
+          var reply = window.prompt('Responder a ' + m.alias + ':', '');
+          if (!reply || !reply.trim()) return;
+          tradeApi('/contact', 'POST', { toId: m.fromId, message: reply.trim() }).then(function() {
+            return tradeApi('/contact/' + encodeURIComponent(m.id), 'PUT');
+          }).then(function() { renderTradeMain('mine'); }).catch(function(e) { window.alert(e.message); });
+        });
+        parent.appendChild(row);
+      });
+    }).catch(function(e) { if (e && e.status !== 401) parent.appendChild(tradeNote(parent, e.message, true)); });
   }
 
   function renderTradeMine(content) {
@@ -8670,6 +8698,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
     hero.appendChild(actions);
     hero.appendChild(msg);
     content.appendChild(hero);
+    var inbox = shopEl('div'); content.appendChild(inbox); renderTradeInbox(inbox);
     var lists = shopEl('div'); content.appendChild(lists);
 
     var del = shopEl('div', 'trade-actions');
