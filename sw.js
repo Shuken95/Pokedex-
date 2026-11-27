@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'pokecheck-shell-v8';
+const SHELL_CACHE = 'pokecheck-shell-v9';
 const RUNTIME_CACHE = 'pokecheck-runtime-v5';
 
 const SHELL_FILES = [
