@@ -354,6 +354,12 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         <span>Copia de seguridad</span>
       </button>
+      <details class="settings-group"><summary>Recuperar perfil antiguo de Intercambios</summary><div class="settings-group-body">
+      <p class="backup-desc">Si ya tenías un perfil creado con un código, introdúcelo aquí para recuperar tu cuenta. Después podrás vincular Google desde Intercambios.</p>
+      <input id="trade-recovery-code" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Código de recuperación" aria-label="Código de recuperación de Intercambios">
+      <button type="button" id="trade-recovery-btn" class="backup-action" style="margin-top:8px">Recuperar perfil antiguo</button>
+      <p id="trade-recovery-status" class="backup-status" hidden role="status" aria-live="polite"></p>
+      </div></details>
       <input id="settings-api-key" type="hidden">
       <p id="settings-api-key-status" hidden></p>
       <details class="settings-group"><summary>Avisos de precios y lanzamientos</summary><div class="settings-group-body">

@@ -2238,6 +2238,15 @@
   settingsBtn.addEventListener('click', openSettingsPopup);
   settingsBackdrop.addEventListener('click', closeSettingsPopup);
   settingsClose.addEventListener('click', closeSettingsPopup);
+  var tradeRecoveryCode = document.getElementById('trade-recovery-code');
+  var tradeRecoveryBtn = document.getElementById('trade-recovery-btn');
+  var tradeRecoveryStatus = document.getElementById('trade-recovery-status');
+  if (tradeRecoveryBtn) tradeRecoveryBtn.addEventListener('click', function() {
+    recoverLegacyTradeProfile(tradeRecoveryCode && tradeRecoveryCode.value, tradeRecoveryStatus);
+  });
+  if (tradeRecoveryCode) tradeRecoveryCode.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') recoverLegacyTradeProfile(tradeRecoveryCode.value, tradeRecoveryStatus);
+  });
   settingsApiKeyInput.addEventListener('change', function() {
     aiWorkerEnabled = settingsApiKeyInput.value.trim();
     try { localStorage.setItem(AI_WORKER_ENABLED_KEY, aiWorkerEnabled); } catch (e) {}
@@ -5074,6 +5083,21 @@
     b.type = 'button'; b.addEventListener('click', fn);
     return b;
   }
+  function recoverLegacyTradeProfile(code, statusEl) {
+    var t = String(code || '').trim();
+    if (!t) { if (statusEl) { statusEl.textContent = 'Introduce tu código de recuperación.'; statusEl.hidden = false; statusEl.classList.add('is-error'); } return; }
+    if (statusEl) { statusEl.textContent = 'Recuperando perfil…'; statusEl.hidden = false; statusEl.classList.remove('is-error'); }
+    tradeCfg.token = t;
+    tradeApi('/me', 'GET').then(function(d) {
+      tradeCfg.id = d.id; tradeCfg.alias = d.alias; tradeCfg.contact = d.contact || '';
+      tradeCfg.contactPublic = !!d.contactPublic; tradeCfg.hidden = !!d.hidden; tradeCfg.sig = ''; saveTradeCfg();
+      if (statusEl) { statusEl.textContent = 'Perfil recuperado. Abriendo Intercambios…'; statusEl.hidden = false; }
+      closeSettingsPopup(); renderTradeMain('match');
+    }).catch(function(e) {
+      tradeCfg.token = '';
+      if (statusEl) { statusEl.textContent = e.status === 401 ? 'Ese código no es válido.' : e.message; statusEl.hidden = false; statusEl.classList.add('is-error'); }
+    });
+  }
   function tradeField(parent, placeholder, value, maxlen) {
     var i = document.createElement('input');
     i.type = 'text'; i.placeholder = placeholder; i.value = value || ''; i.maxLength = maxlen || 120;
@@ -5245,18 +5269,6 @@
     mountGoogle();
     hero.appendChild(shopEl('p', 'trade-auth-note', 'Google solo se usa para iniciar sesión; tu correo no se publica.'));
     tradeRootEl.appendChild(hero);
-    var rec = shopEl('div', 'trade-hero trade-recovery-card');
-    rec.appendChild(shopEl('h3', null, '¿Ya tenías un perfil antiguo?'));
-    rec.appendChild(shopEl('p', null, 'Puedes entrar una última vez con tu código de recuperación y después vincular una cuenta de Google desde tu perfil.'));
-    var code = tradeField(rec, 'Código de recuperación', '', 200);
-    var rmsg = shopEl('p', 'tcg-add-status', ''); rmsg.hidden = true;
-    rec.appendChild(tradeButton('Recuperar perfil antiguo', 'shop-chip', function() {
-      var t = code.value.trim(); if (!t) return; tradeCfg.token = t;
-      tradeApi('/me', 'GET').then(function(d) {
-        tradeCfg.id = d.id; tradeCfg.alias = d.alias; tradeCfg.contact = d.contact || ''; tradeCfg.contactPublic = !!d.contactPublic; tradeCfg.hidden = !!d.hidden; tradeCfg.sig = ''; saveTradeCfg(); renderTradeMain('match');
-      }).catch(function(e) { tradeCfg.token = ''; rmsg.textContent = e.status === 401 ? 'Ese código no es válido.' : e.message; rmsg.classList.add('is-error'); rmsg.hidden = false; });
-    }));
-    rec.appendChild(rmsg); tradeRootEl.appendChild(rec);
   }
 
   // --- Pantalla principal con tres secciones ---
