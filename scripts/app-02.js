@@ -5207,48 +5207,56 @@
   // --- Bienvenida y alta ---
   function renderTradeWelcome(notice) {
     tradeLeave(); tradeClear();
-    var hero = shopEl('div', 'trade-hero');
-    hero.appendChild(shopEl('h2', null, 'Intercambios'));
-    hero.appendChild(shopEl('p', null, 'Elige un alias y publica las cartas que ofreces y las que buscas. La app cruza las listas y te dice con quién puedes cambiar.'));
-    var ul = document.createElement('ul');
-    ['Ofrezco: tus repetidas o las copias que marques para cambio.', 'Busco: tus cartas guardadas que a\u00fan no tienes.', 'Contacto opcional: solo se mostrar\u00e1 públicamente si lo autorizas.'].forEach(function(t) { ul.appendChild(shopEl('li', null, t)); });
-    hero.appendChild(ul);
-    var msg = shopEl('p', 'tcg-add-status', ''); msg.hidden = true;
-    if (notice) { msg.textContent = notice; msg.hidden = false; }
-    var alias = tradeField(hero, 'Alias (3-24 caracteres)', '', 24);
-    var contact = tradeField(hero, 'Contacto opcional (ej. Instagram @usuario)', '', 120);
-    var contactPublicLabel = shopEl('label', 'toggle'); contactPublicLabel.style.margin = '8px 0 4px'; contactPublicLabel.style.display = 'flex'; contactPublicLabel.style.gap = '8px'; contactPublicLabel.style.alignItems = 'center';
-    var contactPublic = document.createElement('input'); contactPublic.type = 'checkbox'; contactPublic.checked = false;
-    contactPublicLabel.appendChild(contactPublic); contactPublicLabel.appendChild(shopEl('span', 'toggle-label', 'Mostrar mi contacto públicamente'));
-    hero.appendChild(contactPublicLabel);
-    var create = tradeButton('Crear mi perfil', 'shop-refresh-btn', function() {
-      msg.hidden = true; create.disabled = true;
-      tradeCfg.token = '';
-      tradeApi('/register', 'POST', { alias: alias.value.trim(), contact: contact.value.trim(), contactPublic: contactPublic.checked }).then(function(d) {
-        tradeCfg.id = d.id; tradeCfg.token = d.token; tradeCfg.alias = d.alias; tradeCfg.contact = contact.value.trim(); tradeCfg.contactPublic = contactPublic.checked;
-        tradeCfg.sig = ''; tradeCfg.hidden = false; saveTradeCfg();
-        tradeSection = 'mine'; renderTradeMain('mine');
-      }).catch(function(e) { msg.textContent = e.message; msg.classList.add('is-error'); msg.hidden = false; create.disabled = false; });
-    });
-    hero.appendChild(create);
+    var googleCredential = '';
+    var hero = shopEl('div', 'trade-hero trade-auth-hero');
+    hero.appendChild(shopEl('div', 'trade-auth-mark', '↔'));
+    hero.appendChild(shopEl('p', 'trade-kicker', 'INTERCAMBIOS'));
+    hero.appendChild(shopEl('h2', null, 'Tus cambios, sin códigos'));
+    hero.appendChild(shopEl('p', null, 'Entra con Google y elige un alias una sola vez. Lo usaremos automáticamente para publicar tus cartas y encontrar intercambios.'));
+    var msg = shopEl('p', 'tcg-add-status', ''); msg.hidden = !notice; if (notice) msg.textContent = notice;
     hero.appendChild(msg);
+    var googleBox = shopEl('div', 'trade-google-box'); hero.appendChild(googleBox);
+    var aliasPanel = shopEl('div', 'trade-alias-panel'); aliasPanel.hidden = true;
+    aliasPanel.appendChild(shopEl('p', null, 'Elige el nombre que verán otras personas en Intercambios.'));
+    var alias = tradeField(aliasPanel, 'Tu alias (3-24 caracteres)', '', 24);
+    var aliasBtn = tradeButton('Continuar con este alias', 'shop-refresh-btn', function() {
+      var value = alias.value.trim(); if (!value) { msg.textContent = 'Escribe un alias para continuar.'; msg.hidden = false; return; }
+      aliasBtn.disabled = true; msg.hidden = true;
+      tradeApi('/auth/google', 'POST', { credential: googleCredential, alias: value }).then(completeTradeGoogle).catch(function(e) { msg.textContent = e.message; msg.classList.add('is-error'); msg.hidden = false; aliasBtn.disabled = false; });
+    });
+    aliasPanel.appendChild(aliasBtn); hero.appendChild(aliasPanel);
+    function completeTradeGoogle(d) {
+      if (d.needsAlias) { googleCredential = googleCredential || ''; alias.value = String(d.suggestedAlias || '').replace(/[^\p{L}\p{N}_.\- ]/gu, '').slice(0, 24); aliasPanel.hidden = false; googleBox.hidden = true; msg.textContent = 'Solo falta elegir tu alias.'; msg.hidden = false; alias.focus(); return; }
+      tradeCfg.id = d.id; tradeCfg.token = d.token; tradeCfg.alias = d.alias; tradeCfg.contact = d.contact || ''; tradeCfg.contactPublic = !!d.contactPublic; tradeCfg.hidden = !!d.hidden; tradeCfg.sig = ''; tradeCfg.pubAt = 0; saveTradeCfg();
+      tradeSection = 'mine'; renderTradeMain('mine');
+    }
+    function receiveGoogle(response) {
+      googleCredential = response && response.credential || ''; if (!googleCredential) { msg.textContent = 'Google no devolvió una sesión válida.'; msg.hidden = false; return; }
+      msg.hidden = true;
+      tradeApi('/auth/google', 'POST', { credential: googleCredential }).then(completeTradeGoogle).catch(function(e) { msg.textContent = e.message; msg.classList.add('is-error'); msg.hidden = false; });
+    }
+    function mountGoogle() {
+      if (googleBox.dataset.ready) return;
+      if (!window.google || !google.accounts || !google.accounts.id) { setTimeout(mountGoogle, 250); return; }
+      google.accounts.id.initialize({ client_id: '578535912701-ugs19uo2hfhg5mjl412nooja1c8v86f0.apps.googleusercontent.com', callback: receiveGoogle, context: 'signin' });
+      google.accounts.id.renderButton(googleBox, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', locale: 'es', width: 320 });
+      googleBox.dataset.ready = '1';
+    }
+    mountGoogle();
+    hero.appendChild(shopEl('p', 'trade-auth-note', 'Google solo se usa para iniciar sesión; tu correo no se publica.'));
     tradeRootEl.appendChild(hero);
-
-    var rec = shopEl('div', 'trade-hero');
-    rec.appendChild(shopEl('h2', null, '\u00bfYa ten\u00edas perfil?'));
-    rec.appendChild(shopEl('p', null, 'Pega tu c\u00f3digo de recuperaci\u00f3n (lo encuentras en Mi lista).'));
-    var code = tradeField(rec, 'C\u00f3digo de recuperaci\u00f3n', '', 200);
+    var rec = shopEl('div', 'trade-hero trade-recovery-card');
+    rec.appendChild(shopEl('h3', null, '¿Ya tenías un perfil antiguo?'));
+    rec.appendChild(shopEl('p', null, 'Puedes entrar una última vez con tu código de recuperación y después vincular una cuenta de Google desde tu perfil.'));
+    var code = tradeField(rec, 'Código de recuperación', '', 200);
     var rmsg = shopEl('p', 'tcg-add-status', ''); rmsg.hidden = true;
-    rec.appendChild(tradeButton('Recuperar perfil', 'shop-chip', function() {
-      var t = code.value.trim(); if (!t) return;
-      tradeCfg.token = t;
+    rec.appendChild(tradeButton('Recuperar perfil antiguo', 'shop-chip', function() {
+      var t = code.value.trim(); if (!t) return; tradeCfg.token = t;
       tradeApi('/me', 'GET').then(function(d) {
-        tradeCfg.id = d.id; tradeCfg.alias = d.alias; tradeCfg.contact = d.contact || ''; tradeCfg.contactPublic = !!d.contactPublic; tradeCfg.hidden = !!d.hidden; tradeCfg.sig = ''; saveTradeCfg();
-        tradeSection = 'match'; renderTradeMain('match');
-      }).catch(function(e) { tradeCfg.token = ''; rmsg.textContent = e.status === 401 ? 'Ese c\u00f3digo no es v\u00e1lido.' : e.message; rmsg.classList.add('is-error'); rmsg.hidden = false; });
+        tradeCfg.id = d.id; tradeCfg.alias = d.alias; tradeCfg.contact = d.contact || ''; tradeCfg.contactPublic = !!d.contactPublic; tradeCfg.hidden = !!d.hidden; tradeCfg.sig = ''; saveTradeCfg(); renderTradeMain('match');
+      }).catch(function(e) { tradeCfg.token = ''; rmsg.textContent = e.status === 401 ? 'Ese código no es válido.' : e.message; rmsg.classList.add('is-error'); rmsg.hidden = false; });
     }));
-    rec.appendChild(rmsg);
-    tradeRootEl.appendChild(rec);
+    rec.appendChild(rmsg); tradeRootEl.appendChild(rec);
   }
 
   // --- Pantalla principal con tres secciones ---
