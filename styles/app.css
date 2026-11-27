@@ -2339,3 +2339,63 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
   .tl-set{ font-size:10px; color:var(--text-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .tl-badge{ margin-left:6px; background:var(--accent); color:#fff; border-radius:8px; font-size:10px; font-weight:700; padding:1px 6px; vertical-align:middle; }
   .tl-contact{ font-size:14px; margin:0 0 6px; word-break:break-word; }
+
+
+/* Cambios · rediseño visual v1 */
+#trade-view{
+  background:var(--bg);
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 34%, var(--bg)) 0, var(--bg) 230px);
+  border-radius:24px; overflow:hidden;
+}
+#trade-root{ max-width:760px; margin:0 auto; padding:18px 16px 34px; }
+#trade-root .trade-hero{
+  position:relative; overflow:hidden; padding:22px; margin-bottom:14px;
+  background:var(--surface);
+  background:linear-gradient(135deg, color-mix(in srgb, var(--surface) 88%, var(--accent) 12%), var(--surface));
+  border-color:color-mix(in srgb, var(--accent) 28%, var(--border));
+  border-radius:22px; box-shadow:0 14px 34px rgba(0,0,0,.10);
+}
+#trade-root .trade-hero::after{
+  content:''; position:absolute; width:170px; height:170px; right:-66px; top:-72px;
+  border-radius:50%; background:radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 68%); pointer-events:none;
+}
+#trade-root .trade-hero h2{ position:relative; z-index:1; font-size:24px; letter-spacing:-.02em; }
+#trade-root .trade-hero p,#trade-root .trade-hero ul{ position:relative; z-index:1; }
+#trade-root .trade-hero ul{ color:var(--text-dim); line-height:1.55; }
+#trade-root .trade-seg{
+  position:sticky; top:8px; z-index:4; gap:5px; padding:5px; margin:0 0 16px;
+  border:1px solid var(--border); background:color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow:0 8px 22px rgba(0,0,0,.10); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+}
+#trade-root .trade-seg-btn{ min-height:40px; font-size:12.5px; }
+#trade-root .trade-seg-btn.is-active{ background:var(--accent-soft); color:var(--accent); box-shadow:none; }
+#trade-root .trade-body{ display:grid; gap:10px; }
+#trade-root .trade-body input[type=text],#trade-root .trade-body input[type=search]{
+  min-height:44px; padding:0 14px; border-radius:13px; border:1px solid var(--border);
+  background:var(--surface); color:var(--text); font-size:14px; box-shadow:0 4px 14px rgba(0,0,0,.05);
+}
+#trade-root .trade-row{
+  position:relative; min-height:68px; margin:0; padding:13px 16px; border-color:transparent;
+  border-radius:16px; box-shadow:0 6px 18px rgba(0,0,0,.07); transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+#trade-root .trade-row:hover,#trade-root .trade-row:focus-visible{ transform:translateY(-1px); border-color:color-mix(in srgb, var(--accent) 48%, var(--border)); box-shadow:0 10px 22px rgba(0,0,0,.12); outline:none; }
+#trade-root .trade-row > div:first-child{ line-height:1.35; }
+#trade-root .trade-row > span:last-child{ flex:0 0 auto; color:var(--accent); font-size:24px; line-height:1; }
+#trade-root .trade-actions{ gap:8px; margin:12px 0; }
+#trade-root .trade-actions .shop-chip,#trade-root .trade-actions .shop-refresh-btn{ min-height:40px; padding:9px 14px; }
+#trade-root .tl-grid{ gap:10px; }
+#trade-root .tl-card{ border-radius:14px; padding:7px; box-shadow:0 5px 14px rgba(0,0,0,.07); }
+#trade-root .tl-card img,#trade-root .tl-ph{ border-radius:9px; }
+#trade-root .tl-name{ font-size:12px; margin-top:6px; }
+#trade-root .tl-set{ font-size:10.5px; margin-top:2px; }
+@media (max-width:520px){
+  #trade-root{ padding:12px 10px 28px; }
+  #trade-root .trade-hero{ padding:18px 15px; border-radius:18px; }
+  #trade-root .trade-hero h2{ font-size:21px; }
+  #trade-root .trade-seg{ top:4px; }
+  #trade-root .trade-seg-btn{ min-height:42px; padding-inline:2px; }
+  #trade-root .trade-row{ min-height:64px; padding:12px 13px; }
+}
+@media (prefers-reduced-motion:reduce){
+  #trade-root .trade-row{ transition:none; }
+}
