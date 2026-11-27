@@ -169,7 +169,6 @@
   .toggle input:focus-visible ~ .toggle-track{ outline:2px solid var(--accent); outline-offset:2px; }
   .toggle-label{ font-size:13px; color:var(--text); }
 
-  #tab-trade,#trade-view{ display:none !important; }
   .mode-tabs{
     display:flex; gap:4px; background:var(--surface); border:1px solid var(--border);
     border-radius:var(--r-md); padding:3px; margin-bottom:12px;
@@ -2251,6 +2250,112 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
   .tcg-card-cardmarket-btn{ left:6px; } .tcg-zoom-btn{ right:6px; }
   .tcg-bookmark-btn{ top:6px; left:6px; }
 
+
+  /* Zoom de carta: todo cabe en pantalla sin scroll de la página */
+  .tcg-lightbox{
+    overflow:hidden; justify-content:center;
+    padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 10px);
+  }
+  .tcg-lightbox-content{ height:100%; max-height:100%; min-height:0; margin:0 auto; gap:8px; }
+  .tcg-lightbox-img-wrap{ flex:1 1 0; min-height:0; align-items:center; }
+  .tcg-lightbox img{ max-height:100%; max-width:100%; width:auto; height:auto; object-fit:contain; }
+  .tcg-lightbox-info{
+    flex:0 0 auto; max-height:44dvh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:10px 12px 12px; border-radius:var(--r-md);
+  }
+  .tcg-lightbox-name{ font-size:15px; }
+  .tcg-lightbox-meta{ margin:1px 0 6px; font-size:12px; }
+  .tcg-lightbox-fiximg, .tcg-lightbox-ask{ display:inline-block; margin:0 14px 6px 0; padding:0; font-size:11.5px; }
+  .tcg-lightbox-chart{ margin:0 0 8px; }
+  .tcg-lightbox-chart svg{ height:40px; }
+  .tcg-lightbox-badges{ gap:5px; margin:0 0 8px; }
+  .tcg-lightbox-badge{ font-size:10.5px; padding:2px 8px; }
+  .tcg-lightbox-owned-box{ padding:8px 10px; margin-bottom:8px; }
+  .tcg-lightbox-owned-box .tcg-lightbox-qty-row + .tcg-lightbox-qty-row{ margin-top:6px; }
+  .tcg-lightbox-pin-btn{ padding:4px 12px; }
+  .tcg-lightbox-price-title{ margin:0 0 5px; }
+  .tcg-lightbox-price-grid{ gap:6px; margin:0 0 6px; }
+  .tcg-lightbox-price-cell{ padding:5px 4px; }
+  .tcg-lightbox-price-cell-value{ font-size:13px; }
+  .tcg-lightbox-price-note{ margin:0 0 8px; font-size:11px; line-height:1.35; }
+  .tcg-lightbox-cardmarket-link{ padding:9px; }
+
+  /* Efecto holo por rareza (lo dibuja el script de pcHolo) */
+  .tcg-lightbox-img-wrap{ perspective:1000px; }
+  .tcg-lightbox-img-wrap img{ transition:none !important; max-width:86%; max-height:90%; }
+  .pc-holo{ position:absolute; pointer-events:none; overflow:hidden; z-index:1; will-change:transform; }
+  .pc-holo-fx{ position:absolute; inset:0; opacity:0; }
+  .pc-holo canvas{ position:absolute; inset:0; width:100%; height:100%; mix-blend-mode:screen; }
+  .pc-p-plain .pc-holo-fx{ background:radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.6), transparent 45%); mix-blend-mode:soft-light; }
+  .pc-p-holo .pc-holo-fx{
+    background:radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.5), transparent 40%),
+      repeating-linear-gradient(115deg, rgba(255,0,128,.55) 0 8%, rgba(255,220,0,.5) 8% 16%, rgba(0,230,200,.5) 16% 24%, rgba(80,120,255,.55) 24% 32%);
+    background-size:100% 100%, 300% 300%; background-position:0 0, var(--bx) var(--by); mix-blend-mode:color-dodge;
+  }
+  .pc-p-ex .pc-holo-fx{
+    background:radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.55), transparent 42%),
+      linear-gradient(125deg,#ff4fd8,#ffd84f,#4fffd0,#4f7bff,#c44fff,#ff4fd8);
+    background-size:100% 100%, 250% 250%; background-position:0 0, var(--bx) var(--by); mix-blend-mode:color-dodge;
+  }
+  .pc-p-ar .pc-holo-fx{
+    background:conic-gradient(from 200deg at var(--mx) var(--my), rgba(255,200,230,.6), rgba(200,240,255,.6), rgba(255,250,200,.6), rgba(220,200,255,.6), rgba(255,200,230,.6));
+    mix-blend-mode:soft-light;
+  }
+  .pc-p-sar .pc-holo-fx{
+    background:repeating-linear-gradient(60deg, rgba(255,255,255,0) 0 7px, rgba(255,255,255,.35) 7px 9px),
+      linear-gradient(135deg,#ff6ad5,#ffe66a,#6affd9,#6a8bff,#ff6ad5);
+    background-size:100% 100%, 260% 260%; background-position:0 0, var(--bx) var(--by); mix-blend-mode:hard-light;
+  }
+  .pc-p-gold .pc-holo-fx{
+    background:linear-gradient(120deg,#fff3b0,#d89c00 30%,#fff8d6 50%,#c98a00 70%,#ffe89a);
+    background-size:260% 260%; background-position:var(--bx) var(--by); mix-blend-mode:overlay;
+  }
+  .pc-p-ace .pc-holo-fx{
+    background:linear-gradient(115deg,rgba(255,60,180,.6),rgba(130,80,255,.6),rgba(255,60,180,.6));
+    background-size:300% 300%; background-position:var(--bx) var(--by); mix-blend-mode:color-dodge;
+  }
+  .pc-p-shiny .pc-holo-fx{
+    background:linear-gradient(115deg,rgba(80,240,255,.55),rgba(255,240,140,.5),rgba(80,240,255,.55));
+    background-size:300% 300%; background-position:var(--bx) var(--by); mix-blend-mode:color-dodge;
+  }
+  .pc-p-radiant .pc-holo-fx{
+    background:conic-gradient(from 0deg at var(--mx) var(--my), #ff6a6a, #ffe46a, #6affb4, #6ab4ff, #dc8cff, #ff6a6a);
+    mix-blend-mode:color-dodge;
+  }
+  .pc-p-bw .pc-holo-fx{
+    background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.7) 50%,transparent 80%);
+    background-size:300% 300%; background-position:var(--bx) var(--by); mix-blend-mode:overlay;
+  }
+  @media (prefers-reduced-motion: reduce){ .pc-holo{ display:none !important; } }
+
+  /* Holo más sutil: solo se nota cerca del dedo y no tiñe la carta */
+  .pc-holo-fx{
+    -webkit-mask-image:radial-gradient(ellipse 65% 50% at var(--mx) var(--my), #000 0, rgba(0,0,0,.45) 55%, transparent 100%);
+            mask-image:radial-gradient(ellipse 65% 50% at var(--mx) var(--my), #000 0, rgba(0,0,0,.45) 55%, transparent 100%);
+  }
+  .pc-p-ex .pc-holo-fx, .pc-p-sar .pc-holo-fx, .pc-p-radiant .pc-holo-fx{ mix-blend-mode:overlay; }
+  .pc-p-ace .pc-holo-fx, .pc-p-shiny .pc-holo-fx{ mix-blend-mode:soft-light; }
+  .pc-p-sar .pc-holo-fx{
+    background:repeating-linear-gradient(60deg, rgba(255,255,255,0) 0 8px, rgba(255,255,255,.12) 8px 10px),
+      linear-gradient(135deg,#ff8ad9,#ffe98a,#ffb38a,#d58aff,#ff8ad9);
+    background-size:100% 100%, 260% 260%; background-position:0 0, var(--bx) var(--by);
+  }
+  .pc-p-ex .pc-holo-fx{
+    background:radial-gradient(circle at var(--mx) var(--my), rgba(255,255,255,.35), transparent 42%),
+      linear-gradient(125deg,#ff8ad9,#ffe28a,#ffb38a,#d58aff,#ff8ad9);
+    background-size:100% 100%, 250% 250%; background-position:0 0, var(--bx) var(--by);
+  }
+
+  /* Cambios (versión simple) */
+  .tl-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px; }
+  .tl-card{ position:relative; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:5px; min-width:0; }
+  .tl-card.is-hit{ outline:2px solid var(--accent); }
+  .tl-card img, .tl-ph{ width:100%; aspect-ratio:5/7; object-fit:contain; border-radius:6px; background:rgba(127,127,127,.12); display:block; }
+  .tl-qty{ position:absolute; top:6px; right:6px; background:var(--accent); color:#fff; font-size:11px; font-weight:700; border-radius:8px; padding:1px 6px; }
+  .tl-name{ font-size:11.5px; font-weight:600; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tl-set{ font-size:10px; color:var(--text-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tl-badge{ margin-left:6px; background:var(--accent); color:#fff; border-radius:8px; font-size:10px; font-weight:700; padding:1px 6px; vertical-align:middle; }
+  .tl-contact{ font-size:14px; margin:0 0 6px; word-break:break-word; }
 </style>
 </head>
 <body>
@@ -2345,7 +2450,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
     <button type="button" class="mode-tab" id="tab-dex" data-mode="dex"><span class="tab-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="tab-label">Pokédex</span></button>
     <button type="button" class="mode-tab" id="tab-vgc" data-mode="vgc" data-testid="tab-vgc"><span class="tab-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z"/></svg></span><span class="tab-label">VGC</span></button>
     <button type="button" class="mode-tab" id="tab-tcg" data-mode="tcg"><span class="tab-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></svg></span><span class="tab-label">TCG</span></button>
-    <button type="button" class="mode-tab" id="tab-trade" data-mode="trade" data-testid="tab-trade" hidden aria-hidden="true"><span class="tab-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span><span class="tab-label">Cambios</span><span class="trade-tab-badge" id="trade-tab-badge" hidden></span></button>
+    <button type="button" class="mode-tab" id="tab-trade" data-mode="trade" data-testid="tab-trade"><span class="tab-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span><span class="tab-label">Cambios</span><span class="trade-tab-badge" id="trade-tab-badge" hidden></span></button>
     <button type="button" class="mode-tab" id="tab-shop" data-mode="shop" data-testid="tab-shop"><span class="tab-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span><span class="tab-label">Tienda</span><span id="shop-tab-badge" class="shop-tab-badge" hidden></span></button>
   </nav>
 
@@ -5564,8 +5669,6 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
   }
 
   function switchMode(mode, dir) {
-    // Pestaña Cambios (intercambios) desactivada
-    if (mode === 'trade') mode = 'home';
     var views = { home: homeViewEl, dex: dexViewEl, tcg: tcgViewEl, shop: shopViewEl, vgc: vgcViewEl, trade: tradeViewEl };
     if (!views[mode]) return;
     if (!views[mode].hidden && mode !== 'home') return;
@@ -5666,9 +5769,9 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
     var dt = Math.max(1, e.timeStamp - modeSwipeState.startT);
     var isFastFlick = dt < MODE_SWIPE_VELOCITY_MS && Math.abs(dx) >= MODE_SWIPE_VELOCITY_DIST;
     if (Math.abs(dx) < MODE_SWIPE_MIN_DIST && !isFastFlick) return;
-    // Orden de pestañas: Colección -> Pokédex -> VGC -> TCG -> Tienda (sin Cambios)
-    var MODE_ORDER = ['home', 'dex', 'vgc', 'tcg', 'shop'];
-    var modeViews = { home: homeViewEl, dex: dexViewEl, vgc: vgcViewEl, tcg: tcgViewEl, shop: shopViewEl };
+    // Orden de pestañas: Colección -> Pokédex -> VGC -> TCG -> Cambios -> Tienda
+    var MODE_ORDER = ['home', 'dex', 'vgc', 'tcg', 'trade', 'shop'];
+    var modeViews = { home: homeViewEl, dex: dexViewEl, vgc: vgcViewEl, tcg: tcgViewEl, trade: tradeViewEl, shop: shopViewEl };
     var idx = -1;
     for (var mi = 0; mi < MODE_ORDER.length; mi++) { if (!modeViews[MODE_ORDER[mi]].hidden) { idx = mi; break; } }
     if (idx < 0) return;
@@ -7272,6 +7375,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
   }
 
   function renderTcgLightboxBadges(detail) {
+    try { if (window.pcHolo) window.pcHolo.set(detail); } catch (e) {}
     tcgLightboxBadgesEl.innerHTML = '';
     if (!detail) return;
     var badges = [];
@@ -7299,6 +7403,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
     tcgLightboxImg.alt = alt || '';
     tcgLightboxImg.onerror = null;
     tcgLightboxEl.hidden = false;
+    try { if (window.pcHolo) window.pcHolo.reset(); } catch (e) {}
 
     var displayName = alt || (card && card.name) || '';
     tcgLightboxNameEl.textContent = displayName;
@@ -8170,166 +8275,72 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
   dupsImgBtn.addEventListener('click', shareDupsImages);
 
 
-  // ---------- Cambios: pestaña de intercambios entre usuarios (mapa, lista y mensajes) ----------
-  // Necesita el Worker de la carpeta intercambios-worker. Cuando lo despliegues, pon su URL en
-  // TRADE_DEFAULT_URL (así los demás usuarios no tienen que escribirla) y vuelve a repartir la app.
-  var TRADE_DEFAULT_URL = 'https://pokedex-intercambios.danicrevi95.workers.dev';
-  var TRADE_CFG_KEY = 'pokecheck_trade_cfg_v1';
-  var tradeCfg = { url: '', token: '', id: '', name: '', zone: '', contact: '', lat: null, lon: null, sig: '', hidden: false };
+  // ---------- Cambios: intercambios entre usuarios (versión simple) ----------
+  // Cada persona elige un alias, publica lo que ofrece y lo que busca, y la app cruza las listas.
+  // Sin chat ni mapa: el contacto es un texto opcional que cada uno decide compartir.
+  // Necesita el Worker de la carpeta intercambios-worker (ver LEEME.md). La URL se fija aquí:
+  var TRADE_DEFAULT_URL = 'https://pokedex-cambios.danicrevi95.workers.dev';
+  var TRADE_CFG_KEY = 'pokecheck_trade_cfg_v2';
+  var tradeCfg = { id: '', token: '', alias: '', contact: '', sig: '', hidden: false, pubAt: 0 };
   try {
     var _tc = JSON.parse(localStorage.getItem(TRADE_CFG_KEY) || 'null');
     if (_tc && typeof _tc === 'object') {
-      tradeCfg.url = String(_tc.url || ''); tradeCfg.token = String(_tc.token || ''); tradeCfg.id = String(_tc.id || '');
-      tradeCfg.name = String(_tc.name || ''); tradeCfg.zone = String(_tc.zone || ''); tradeCfg.contact = String(_tc.contact || '');
-      tradeCfg.lat = typeof _tc.lat === 'number' ? _tc.lat : null; tradeCfg.lon = typeof _tc.lon === 'number' ? _tc.lon : null;
-      tradeCfg.sig = String(_tc.sig || ''); tradeCfg.hidden = !!_tc.hidden;
+      tradeCfg.id = String(_tc.id || ''); tradeCfg.token = String(_tc.token || ''); tradeCfg.alias = String(_tc.alias || '');
+      tradeCfg.contact = String(_tc.contact || ''); tradeCfg.sig = String(_tc.sig || '');
+      tradeCfg.hidden = !!_tc.hidden; tradeCfg.pubAt = +_tc.pubAt || 0;
     }
   } catch (e) {}
   function saveTradeCfg() { try { localStorage.setItem(TRADE_CFG_KEY, JSON.stringify(tradeCfg)); } catch (e) {} }
   var tradeRootEl = document.getElementById('trade-root');
-  var tradeTabBadgeEl = document.getElementById('trade-tab-badge');
-  var tradeSection = 'map';
-  var tradeUnread = 0;
-  var tradeChatTimer = null;
-  var tradeLeafletPromise = null;
-  var tradeMap = null;
+  var tradeSection = 'match';
+  var tradeCache = null;       // { sig, offers, wants } de la última lista construida
+  var tradePublishing = null;  // promesa en curso (evita publicar dos veces a la vez)
+  var tradeToken_ = 0;         // descarta respuestas de pantallas que ya no se ven
 
-  function tradeBase() { return (TRADE_DEFAULT_URL || tradeCfg.url || '').replace(/\/+$/, ''); }
+  function tradeBase() { return String(TRADE_DEFAULT_URL || '').replace(/\/+$/, ''); }
   function tradeRegistered() { return !!(tradeBase() && tradeCfg.token && tradeCfg.id); }
   function tradeApi(path, method, body) {
-    var opts = { method: method || 'GET', headers: { 'x-token': tradeCfg.token } };
+    var opts = { method: method || 'GET', headers: {} };
+    if (tradeCfg.token) opts.headers['x-token'] = tradeCfg.token;
     if (body !== undefined) { opts.headers['content-type'] = 'application/json'; opts.body = JSON.stringify(body); }
     return fetch(tradeBase() + path, opts).then(function(res) {
       return res.json().catch(function() { return {}; }).then(function(data) {
-        if (!res.ok) throw new Error(data && data.error ? data.error : 'HTTP ' + res.status);
+        if (!res.ok) { var e = new Error(data.error || ('Error del servidor (' + res.status + ')')); e.status = res.status; throw e; }
         return data;
       });
-    });
+    }, function() { throw new Error('No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.'); });
   }
-  // ---- Suscripción push compartida (intercambios + avisos) ----
-  // Un móvil solo tiene UNA suscripción push por service worker. Los dos Workers usan el mismo par
-  // VAPID, así que se reutiliza la misma suscripción y se registra en ambos. Antes cada botón la
-  // borraba y creaba otra nueva, y el otro Worker se quedaba con un endpoint muerto.
-  window.pokeSharedPushSub = function(reg, keyBytes) {
-    return reg.pushManager.getSubscription().then(function(old) {
-      if (old) {
-        var cur = old.options && old.options.applicationServerKey ? new Uint8Array(old.options.applicationServerKey) : null;
-        var same = !cur || (cur.length === keyBytes.length && cur.every(function(b, i) { return b === keyBytes[i]; }));
-        if (same) return old;
-        return old.unsubscribe().then(function() { return null; });
-      }
-      return null;
-    }).then(function(sub) {
-      return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes });
-    });
-  };
-  // Registra la suscripción actual en todos los Workers configurados (idempotente).
-  window.pokeSyncPushSubEverywhere = function(sub) {
-    var jobs = [];
-    if (typeof window.pokeTradeSyncSub === 'function') jobs.push(window.pokeTradeSyncSub(sub));
-    if (typeof window.pokeAvisosSyncSub === 'function') jobs.push(window.pokeAvisosSyncSub(sub));
-    return Promise.all(jobs.map(function(j) { return Promise.resolve(j).catch(function() {}); }));
-  };
-  window.pokeTradeSyncSub = function(sub) {
-    if (!sub || !tradeRegistered()) return Promise.resolve();
-    return tradeApi('/push-subscribe', 'POST', { subscription: sub.toJSON() });
-  };
-  // Al abrir la app: si ya hay permiso y suscripción, vuelve a registrarla en los Workers
-  // (por si el móvil la renovó o se activó desde el otro apartado).
-  setTimeout(function() {
-    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
-    if (Notification.permission !== 'granted') return;
-    navigator.serviceWorker.getRegistration().then(function(reg) { return reg ? reg.pushManager.getSubscription() : null; })
-      .then(function(sub) { if (sub) return window.pokeSyncPushSubEverywhere(sub); }).catch(function() {});
-  }, 9000);
-  navigator.serviceWorker && navigator.serviceWorker.addEventListener && navigator.serviceWorker.addEventListener('message', function(ev) {
-    if (!ev.data || ev.data.type !== 'push-resubscribe') return;
-    navigator.serviceWorker.getRegistration().then(function(reg) { return reg ? reg.pushManager.getSubscription() : null; })
-      .then(function(sub) { if (sub) return window.pokeSyncPushSubEverywhere(sub); }).catch(function() {});
-  });
-  function tradeRegisterCall(base, token, name, zone, contact, invite, pos) {
-    return fetch(base.replace(/\/+$/, '') + '/register', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ token: token, name: name, zone: zone, contact: contact, invite: invite || '', lat: pos ? pos.lat : null, lon: pos ? pos.lon : null })
-    }).then(function(res) {
-      return res.json().catch(function() { return {}; }).then(function(d) {
-        if (!res.ok) throw new Error(d && d.error ? d.error : 'HTTP ' + res.status);
-        return d.id;
-      });
-    });
-  }
-  function tradeGeocode(q) {
-    return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q))
-      .then(function(r) { return r.json(); })
-      .then(function(a) {
-        if (!a || !a[0]) return null;
-        return { lat: Math.round(parseFloat(a[0].lat) * 10) / 10, lon: Math.round(parseFloat(a[0].lon) * 10) / 10 };
-      }).catch(function() { return null; });
-  }
-  function tradeLocate() {
-    return new Promise(function(resolve, reject) {
-      if (!navigator.geolocation) return reject(new Error('Tu navegador no permite usar la ubicación.'));
-      navigator.geolocation.getCurrentPosition(function(p) {
-        resolve({ lat: Math.round(p.coords.latitude * 10) / 10, lon: Math.round(p.coords.longitude * 10) / 10 });
-      }, function() { reject(new Error('No se pudo obtener tu ubicación.')); }, { timeout: 10000 });
-    });
-  }
-  function tradeMsgEl() { var p = shopEl('p', 'tcg-add-status'); p.hidden = true; return p; }
-  function tradeShowMsg(p, text, isError) { p.hidden = !text; p.textContent = text || ''; p.classList.toggle('is-error', !!isError); }
-  function tradeField(parent, placeholder, value, type) {
-    var i = document.createElement('input');
-    i.type = type || 'text'; i.placeholder = placeholder; i.value = value || '';
-    i.autocomplete = 'off'; i.autocapitalize = 'off';
-    parent.appendChild(i);
-    return i;
-  }
-  function tradeButton(label, cls, fn) {
-    var b = shopEl('button', cls || 'shop-refresh-btn', label);
-    b.type = 'button';
-    b.addEventListener('click', fn);
-    return b;
-  }
-  function tradeSafeLink(href) { return /^(https:\/\/|mailto:)/i.test(String(href || '')) ? href : ''; }
-  function tradeToken() {
-    var a = new Uint8Array(24); crypto.getRandomValues(a);
-    return Array.prototype.map.call(a, function(x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  function tradeLeave() { tradeToken_++; }
+  function tradeForget() {
+    tradeCfg = { id: '', token: '', alias: '', contact: '', sig: '', hidden: false, pubAt: 0 };
+    tradeCache = null; saveTradeCfg();
   }
   function tradeTime(ts) {
     var d = new Date(ts), now = new Date();
     var hm = d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-    return d.toDateString() === now.toDateString() ? hm : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) + ' ' + hm;
+    return d.toDateString() === now.toDateString() ? 'hoy ' + hm : d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) + ' ' + hm;
   }
-  function tradeStopChat() { if (tradeChatTimer) { clearInterval(tradeChatTimer); tradeChatTimer = null; } }
-  function tradeLeave() {
-    tradeStopChat();
-    if (tradeMap) { try { tradeMap.remove(); } catch (e) {} tradeMap = null; }
+  function tradeButton(label, cls, fn) {
+    var b = shopEl('button', cls || 'shop-refresh-btn', label);
+    b.type = 'button'; b.addEventListener('click', fn);
+    return b;
   }
-  function tradeClear() {
-    tradeLeave();
-    tradeRootEl.innerHTML = '';
-    window.scrollTo(0, 0);
+  function tradeField(parent, placeholder, value, maxlen) {
+    var i = document.createElement('input');
+    i.type = 'text'; i.placeholder = placeholder; i.value = value || ''; i.maxLength = maxlen || 120;
+    i.autocomplete = 'off'; i.autocapitalize = 'off'; i.spellcheck = false;
+    parent.appendChild(i);
+    return i;
   }
-  function tradeBackRow(fn, label) {
-    var row = shopEl('div', 'trade-head');
-    row.appendChild(tradeButton('\u2039 ' + (label || 'Volver'), 'shop-chip', fn));
-    return row;
+  function tradeNote(parent, text, isError) {
+    var p = shopEl('p', 'tcg-add-status' + (isError ? ' is-error' : ''), text);
+    parent.appendChild(p);
+    return p;
   }
+  function tradeClear() { tradeRootEl.innerHTML = ''; window.scrollTo(0, 0); }
 
-  // --- Avisos de mensajes sin leer (se consulta al abrir y cada minuto con la app visible) ---
-  function tradeUpdateBadges() {
-    var txt = tradeUnread > 9 ? '9+' : String(tradeUnread);
-    tradeTabBadgeEl.hidden = !tradeUnread; tradeTabBadgeEl.textContent = txt;
-    var sb = document.getElementById('trade-seg-badge');
-    if (sb) { sb.hidden = !tradeUnread; sb.textContent = txt; }
-  }
-  function tradeRefreshUnread() {
-    if (!tradeRegistered()) return Promise.resolve();
-    return tradeApi('/unread', 'GET').then(function(d) { tradeUnread = d.n || 0; tradeUpdateBadges(); }).catch(function() {});
-  }
-  setInterval(function() { if (!document.hidden && tradeRegistered()) tradeRefreshUnread(); }, 60000);
-  setTimeout(tradeRefreshUnread, 4000);
-
-  // --- Publicar mis repetidas y buscadas ---
+  // --- Mis listas: "ofrezco" y "busco" salen solas de la colección ---
+  // Busco = cartas guardadas (favoritas) que todavía no tienes.
   function tradeWantsList() {
     var out = [];
     Array.from(tcgSaved).forEach(function(id) {
@@ -8339,468 +8350,328 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
     });
     return out;
   }
-  function tradeSignature() {
-    var d = tcgDuplicateIds().map(function(id) {
-      var custom = id.indexOf('custom-') === 0 ? tcgCustom[id] : null;
-      return id + 'x' + tcgQuantityOf(id) + (custom && custom.image ? '|' + custom.image : '');
-    }).sort().join(',');
-    var w = tradeWantsList().map(function(c) { return c.id; }).sort().join(',');
-    return d + '|' + w;
+  // Ofrezco = copias marcadas "para cambio"; si no hay marcadas, las copias que te sobran (más de una).
+  function tradeOfferList() {
+    var out = [];
+    Array.from(tcgOwned).forEach(function(id) {
+      var flagged = 0;
+      (tcgCopies[id] || []).forEach(function(l) { if (l && l.trade === true) flagged += (l.q || 1); });
+      var qty = tcgQuantityOf(id);
+      var q = flagged > 0 ? flagged : (qty > 1 ? qty - 1 : 0);
+      if (q > 0) out.push({ id: id, q: q });
+    });
+    return out;
   }
-  function tradePublishCore(onProgress) {
-    var ids = tcgDuplicateIds();
+  function tradeSignature() {
+    var o = tradeOfferList().map(function(x) { return x.id + 'x' + x.q; }).sort().join(',');
+    var w = tradeWantsList().map(function(c) { return c.id; }).sort().join(',');
+    return o + '|' + w;
+  }
+  function tradeBuildLists(onProgress) {
     var sig = tradeSignature();
+    if (tradeCache && tradeCache.sig === sig) return Promise.resolve(tradeCache);
+    var offs = tradeOfferList(), ids = offs.map(function(x) { return x.id; });
     return loadShareRows(ids, onProgress).then(function(rows) {
-      var dups = [];
+      var offers = [];
       ids.forEach(function(id, i) {
         var r = rows[i];
-        if (r) dups.push({ id: id, n: r.name, s: r.set, num: r.number, img: r.image, q: r.qty });
+        if (r) offers.push({ id: id, n: r.name, s: r.set, num: r.number, img: r.image, q: offs[i].q });
       });
-      return tradeApi('/inventory', 'POST', { dups: dups, wants: tradeWantsList() });
-    }).then(function(d) { tradeCfg.sig = sig; saveTradeCfg(); return d; });
+      tradeCache = { sig: sig, offers: offers, wants: tradeWantsList() };
+      return tradeCache;
+    });
   }
-  var tradePublishing = false;
+  function tradePublish(onProgress) {
+    if (tradePublishing) return tradePublishing;
+    tradePublishing = tradeBuildLists(onProgress).then(function(c) {
+      return tradeApi('/me', 'PUT', { offers: c.offers, wants: c.wants, hidden: !!tradeCfg.hidden, contact: tradeCfg.contact }).then(function() {
+        tradeCfg.sig = c.sig; tradeCfg.pubAt = Date.now(); saveTradeCfg(); return c;
+      });
+    }).then(function(c) { tradePublishing = null; return c; }, function(e) { tradePublishing = null; throw e; });
+    return tradePublishing;
+  }
   function tradeAutoPublish() {
-    if (!tradeRegistered() || tradeCfg.hidden || tradePublishing || tradeSignature() === tradeCfg.sig) return;
-    tradePublishing = true;
-    tradePublishCore().catch(function() {}).then(function() { tradePublishing = false; });
+    if (!tradeRegistered() || tradeCfg.sig === tradeSignature()) return Promise.resolve();
+    return tradePublish().catch(function(e) { if (e && e.status === 401) throw e; });
+  }
+  function tradeAuthFailed(e) {
+    if (e && e.status === 401) { tradeForget(); renderTradeWelcome('Tu perfil ya no es válido en el servidor. Crea uno nuevo o recupéralo con tu código.'); return true; }
+    return false;
+  }
+
+  // --- Piezas de interfaz ---
+  function tradeGrid(cards, hit) {
+    var g = shopEl('div', 'tl-grid');
+    cards.forEach(function(c) {
+      var d = shopEl('div', 'tl-card' + (hit && hit[c.id] ? ' is-hit' : ''));
+      if (c.img && /^https:\/\//i.test(c.img)) {
+        var im = document.createElement('img');
+        im.src = c.img; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer'; im.alt = c.n || '';
+        d.appendChild(im);
+      } else { d.appendChild(shopEl('div', 'tl-ph')); }
+      if (c.q > 1) d.appendChild(shopEl('span', 'tl-qty', '\u00d7' + c.q));
+      d.appendChild(shopEl('div', 'tl-name', c.n || c.id));
+      d.appendChild(shopEl('div', 'tl-set', (c.s || '') + (c.num ? ' \u00b7 #' + c.num : '')));
+      g.appendChild(d);
+    });
+    return g;
+  }
+  function tradeContactEl(contact) {
+    var p = shopEl('p', 'tl-contact');
+    if (!contact) { p.textContent = 'No ha dejado datos de contacto.'; return p; }
+    p.appendChild(document.createTextNode('Contacto: '));
+    var href = '';
+    if (/^https:\/\//i.test(contact)) href = contact;
+    else if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) href = 'mailto:' + contact;
+    if (href) {
+      var a = document.createElement('a');
+      a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = contact;
+      p.appendChild(a);
+    } else { var b = document.createElement('b'); b.textContent = contact; p.appendChild(b); }
+    return p;
+  }
+  function tradeRow(title, badge, lines, fn) {
+    var row = shopEl('button', 'trade-row');
+    row.type = 'button';
+    var box = document.createElement('div'); box.style.flex = '1'; box.style.minWidth = '0';
+    var b = shopEl('b', null, title);
+    if (badge) b.appendChild(shopEl('span', 'tl-badge', badge));
+    box.appendChild(b);
+    lines.forEach(function(t) { if (t) box.appendChild(shopEl('small', null, t)); });
+    row.appendChild(box);
+    row.appendChild(shopEl('span', null, '\u203a'));
+    row.addEventListener('click', fn);
+    return row;
+  }
+  function tradeNames(list, total) {
+    var t = list.join(', ');
+    return total > list.length ? t + ' y ' + (total - list.length) + ' m\u00e1s' : t;
   }
 
   // --- Bienvenida y alta ---
-  function renderTradeWelcome() {
-    tradeClear();
+  function renderTradeWelcome(notice) {
+    tradeLeave(); tradeClear();
     var hero = shopEl('div', 'trade-hero');
     hero.appendChild(shopEl('h2', null, 'Intercambios'));
-    hero.appendChild(tradeButton('Crear mi perfil', 'shop-refresh-btn', renderTradeSetup));
+    hero.appendChild(shopEl('p', null, 'Elige un alias y publica las cartas que ofreces y las que buscas. La app cruza las listas y te dice con quién puedes cambiar.'));
+    var ul = document.createElement('ul');
+    ['Ofrezco: tus repetidas o las copias que marques para cambio.', 'Busco: tus cartas guardadas que a\u00fan no tienes.', 'Contacto opcional: lo que escribas lo ver\u00e1 cualquier usuario de la app.'].forEach(function(t) { ul.appendChild(shopEl('li', null, t)); });
+    hero.appendChild(ul);
+    var msg = shopEl('p', 'tcg-add-status', ''); msg.hidden = true;
+    if (notice) { msg.textContent = notice; msg.hidden = false; }
+    var alias = tradeField(hero, 'Alias (3-24 caracteres)', '', 24);
+    var contact = tradeField(hero, 'Contacto opcional (ej. Instagram @usuario)', '', 120);
+    var create = tradeButton('Crear mi perfil', 'shop-refresh-btn', function() {
+      msg.hidden = true; create.disabled = true;
+      tradeCfg.token = '';
+      tradeApi('/register', 'POST', { alias: alias.value.trim(), contact: contact.value.trim() }).then(function(d) {
+        tradeCfg.id = d.id; tradeCfg.token = d.token; tradeCfg.alias = d.alias; tradeCfg.contact = contact.value.trim();
+        tradeCfg.sig = ''; tradeCfg.hidden = false; saveTradeCfg();
+        tradeSection = 'mine'; renderTradeMain('mine');
+      }).catch(function(e) { msg.textContent = e.message; msg.classList.add('is-error'); msg.hidden = false; create.disabled = false; });
+    });
+    hero.appendChild(create);
+    hero.appendChild(msg);
     tradeRootEl.appendChild(hero);
-  }
-  function renderTradeSetup() {
-    tradeClear();
-    tradeRootEl.appendChild(tradeBackRow(renderTradeWelcome));
-    tradeRootEl.appendChild(shopEl('div', 'trade-h', 'Crea tu perfil'));
-    var url = TRADE_DEFAULT_URL ? null : tradeField(tradeRootEl, 'URL del servidor de intercambios (https://\u2026)', tradeCfg.url, 'url');
-    var name = tradeField(tradeRootEl, 'Tu nombre o apodo', tradeCfg.name);
-    var zone = tradeField(tradeRootEl, 'Tu ciudad o barrio (no la direcci\u00f3n)', tradeCfg.zone);
-    var pos = null;
-    var msg = tradeMsgEl();
-    var geoBtn = tradeButton('Usar mi ubicaci\u00f3n aproximada', 'shop-chip', function() {
-      tradeLocate().then(function(p) { pos = p; if (!zone.value.trim()) zone.value = 'Mi zona'; tradeShowMsg(msg, 'Ubicaci\u00f3n aproximada guardada (se redondea a unos 10 km).', false); })
-        .catch(function(e) { tradeShowMsg(msg, e.message, true); });
-    });
-    tradeRootEl.appendChild(geoBtn);
-    var contact = tradeField(tradeRootEl, 'Contacto externo (opcional): @Telegram, tel\u00e9fono o email', tradeCfg.contact);
-    contact.style.marginTop = '8px';
-    var invite = tradeField(tradeRootEl, 'C\u00f3digo de invitaci\u00f3n (si te lo han dado)', '');
-    var btn = tradeButton('Crear mi perfil', 'shop-refresh-btn', function() {
-      var base = TRADE_DEFAULT_URL || (url ? url.value.trim() : '');
-      if (!/^https:\/\//i.test(base)) { tradeShowMsg(msg, 'Pon la URL del servidor (https://\u2026).', true); return; }
-      if (!name.value.trim() || !zone.value.trim()) { tradeShowMsg(msg, 'Pon tu nombre y tu zona.', true); return; }
-      btn.disabled = true; tradeShowMsg(msg, 'Creando perfil\u2026', false);
-      var token = tradeCfg.token || tradeToken();
-      (pos ? Promise.resolve(pos) : tradeGeocode(zone.value.trim())).then(function(p) {
-        return tradeRegisterCall(base, token, name.value.trim(), zone.value.trim(), contact.value.trim(), invite.value.trim(), p).then(function(id) {
-          tradeCfg.url = TRADE_DEFAULT_URL ? '' : base; tradeCfg.token = token; tradeCfg.id = id;
-          tradeCfg.name = name.value.trim(); tradeCfg.zone = zone.value.trim(); tradeCfg.contact = contact.value.trim();
-          tradeCfg.lat = p ? p.lat : null; tradeCfg.lon = p ? p.lon : null; tradeCfg.hidden = false; tradeCfg.sig = '';
-          saveTradeCfg();
-          renderTradeMain('map');
-          tradeAutoPublish();
-        });
-      }).catch(function(err) { tradeShowMsg(msg, 'No se pudo crear el perfil: ' + (err && err.message ? err.message : 'error'), true); btn.disabled = false; });
-    });
-    tradeRootEl.appendChild(btn);
-    tradeRootEl.appendChild(msg);
-    tradeRootEl.appendChild(shopEl('p', 'backup-desc', 'Escribimos tu zona en el mapa de forma aproximada. Al quedar con alguien, hazlo en un sitio p\u00fablico y concurrido. Puedes bloquear o denunciar a cualquier usuario.'));
+
+    var rec = shopEl('div', 'trade-hero');
+    rec.appendChild(shopEl('h2', null, '\u00bfYa ten\u00edas perfil?'));
+    rec.appendChild(shopEl('p', null, 'Pega tu c\u00f3digo de recuperaci\u00f3n (lo encuentras en Mi lista).'));
+    var code = tradeField(rec, 'C\u00f3digo de recuperaci\u00f3n', '', 200);
+    var rmsg = shopEl('p', 'tcg-add-status', ''); rmsg.hidden = true;
+    rec.appendChild(tradeButton('Recuperar perfil', 'shop-chip', function() {
+      var t = code.value.trim(); if (!t) return;
+      tradeCfg.token = t;
+      tradeApi('/me', 'GET').then(function(d) {
+        tradeCfg.id = d.id; tradeCfg.alias = d.alias; tradeCfg.contact = d.contact || ''; tradeCfg.hidden = !!d.hidden; tradeCfg.sig = ''; saveTradeCfg();
+        tradeSection = 'match'; renderTradeMain('match');
+      }).catch(function(e) { tradeCfg.token = ''; rmsg.textContent = e.status === 401 ? 'Ese c\u00f3digo no es v\u00e1lido.' : e.message; rmsg.classList.add('is-error'); rmsg.hidden = false; });
+    }));
+    rec.appendChild(rmsg);
+    tradeRootEl.appendChild(rec);
   }
 
-  // --- Pantalla principal con secciones ---
+  // --- Pantalla principal con tres secciones ---
   function renderTradeMain(section) {
-    tradeClear();
-    tradeSection = section || tradeSection || 'map';
+    tradeLeave(); tradeClear();
+    tradeSection = section || 'match';
     var seg = shopEl('div', 'trade-seg');
-    [['map', 'Mapa'], ['list', 'Lista'], ['chats', 'Mensajes'], ['mine', 'Mis cartas']].forEach(function(p) {
+    [['match', 'Coincidencias'], ['people', 'Personas'], ['mine', 'Mi lista']].forEach(function(p) {
       var b = shopEl('button', 'trade-seg-btn' + (p[0] === tradeSection ? ' is-active' : ''), p[1]);
       b.type = 'button';
-      if (p[0] === 'chats') { var bd = shopEl('span', 'trade-seg-badge'); bd.id = 'trade-seg-badge'; bd.hidden = true; b.appendChild(bd); }
       b.addEventListener('click', function() { renderTradeMain(p[0]); });
       seg.appendChild(b);
     });
     tradeRootEl.appendChild(seg);
-    var content = shopEl('div'); tradeRootEl.appendChild(content);
-    tradeUpdateBadges();
-    if (tradeSection === 'map') renderTradeMapSection(content);
-    else if (tradeSection === 'list') renderTradeListSection(content);
-    else if (tradeSection === 'chats') renderTradeChatsSection(content);
-    else renderTradeMineSection(content);
-  }
-  function tradeLoadUsers(q) {
-    return tradeApi('/users' + (q ? '?q=' + encodeURIComponent(q) : ''), 'GET').then(function(d) { return d.users || []; });
-  }
-  function tradeUserRow(u) {
-    var row = shopEl('button', 'trade-row');
-    row.type = 'button';
-    var col = shopEl('span'); col.style.flex = '1';
-    col.appendChild(shopEl('b', null, u.name));
-    col.appendChild(shopEl('small', null, [u.zone, u.dups + ' repetidas'].join(' \u00b7 ')));
-    if (u.theyHave || u.theyWant) {
-      var hit = [];
-      if (u.theyHave) hit.push('tiene ' + u.theyHave + ' que buscas');
-      if (u.theyWant) hit.push('busca ' + u.theyWant + ' que repites');
-      col.appendChild(shopEl('small', 'trade-match', hit.join(' \u00b7 ')));
-    }
-    row.appendChild(col);
-    row.addEventListener('click', function() { renderTradeUser(u.id, tradeSection); });
-    return row;
+    var content = shopEl('div', 'trade-body');
+    tradeRootEl.appendChild(content);
+    if (tradeSection === 'match') renderTradeMatches(content);
+    else if (tradeSection === 'people') renderTradePeople(content);
+    else renderTradeMine(content);
   }
 
-  // --- Mapa ---
-  function tradeLoadLeaflet() {
-    if (window.L && window.L.map) return Promise.resolve(window.L);
-    if (tradeLeafletPromise) return tradeLeafletPromise;
-    tradeLeafletPromise = new Promise(function(resolve, reject) {
-      var css = document.createElement('link');
-      css.rel = 'stylesheet'; css.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';
-      document.head.appendChild(css);
-      var s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
-      s.onload = function() { resolve(window.L); };
-      s.onerror = function() { tradeLeafletPromise = null; reject(new Error('sin conexi\u00f3n')); };
-      document.head.appendChild(s);
-    });
-    return tradeLeafletPromise;
-  }
-  function renderTradeMapSection(content) {
-    var box = shopEl('div', 'trade-map'); box.id = 'trade-map';
-    var note = shopEl('p', 'backup-desc', 'Cargando mapa\u2026');
-    var info = shopEl('div');
-    content.appendChild(box); content.appendChild(note); content.appendChild(info);
-    Promise.all([tradeLoadLeaflet(), tradeLoadUsers('')]).then(function(r) {
-      var L = r[0], users = r[1];
-      if (!box.isConnected || tradeSection !== 'map') return;
-      function showSpot(g) {
-        info.innerHTML = '';
-        info.appendChild(shopEl('div', 'trade-h', g[0].zone + ' \u00b7 ' + g.length + (g.length === 1 ? ' persona' : ' personas')));
-        g.forEach(function(u) { info.appendChild(tradeUserRow(u)); });
+  function renderTradeMatches(content) {
+    var my = tradeToken_;
+    var status = tradeNote(content, 'Actualizando tu lista y buscando coincidencias\u2026');
+    var list = shopEl('div'); content.appendChild(list);
+    tradeAutoPublish().then(function() { return tradeApi('/match', 'GET'); }).then(function(d) {
+      if (my !== tradeToken_) return;
+      var ms = d.matches || [];
+      if (!ms.length) {
+        status.textContent = (tradeWantsList().length || tradeOfferList().length)
+          ? 'Todav\u00eda no hay coincidencias. Cuando alguien tenga lo que buscas o busque lo que ofreces, aparecer\u00e1 aqu\u00ed.'
+          : 'Marca cartas como guardadas (las que buscas) y ten alguna repetida (las que ofreces) para ver coincidencias.';
+        return;
       }
-      tradeMap = L.map(box);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '\u00a9 OpenStreetMap' }).addTo(tradeMap);
-      var groups = {}, noLoc = 0, pts = [];
-      users.forEach(function(u) {
-        if (typeof u.lat !== 'number' || typeof u.lon !== 'number') { noLoc++; return; }
-        var k = u.lat + ',' + u.lon; (groups[k] = groups[k] || []).push(u);
+      var perfect = ms.filter(function(m) { return m.haveN > 0 && m.wantN > 0; }).length;
+      status.textContent = ms.length + ' persona' + (ms.length === 1 ? '' : 's') + ' con coincidencias' + (perfect ? ' \u00b7 ' + perfect + ' con intercambio de ida y vuelta' : '') + '.';
+      ms.forEach(function(m) {
+        var both = m.haveN > 0 && m.wantN > 0;
+        list.appendChild(tradeRow(m.alias, both ? 'Ida y vuelta' : '', [
+          m.haveN ? 'Tiene ' + m.haveN + ' que buscas: ' + tradeNames(m.have, m.haveN) : '',
+          m.wantN ? 'Busca ' + m.wantN + ' que ofreces: ' + tradeNames(m.want, m.wantN) : ''
+        ], function() { renderTradeUser(m.id, 'match'); }));
       });
-      Object.keys(groups).forEach(function(k) {
-        var g = groups[k], ll = [g[0].lat, g[0].lon]; pts.push(ll);
-        var m = L.circleMarker(ll, { radius: 10 + Math.min(g.length, 8) * 2, color: '#b8860b', weight: 2, fillColor: '#e0b64c', fillOpacity: 0.85 }).addTo(tradeMap);
-        m.bindTooltip(String(g.length), { permanent: true, direction: 'center', className: 'trade-map-count' });
-        m.on('click', function() { showSpot(g); });
-      });
-      if (typeof tradeCfg.lat === 'number' && typeof tradeCfg.lon === 'number') {
-        var mine = [tradeCfg.lat, tradeCfg.lon]; pts.push(mine);
-        L.circleMarker(mine, { radius: 7, color: '#4c6ef5', weight: 2, fillColor: '#4c6ef5', fillOpacity: 0.9 }).addTo(tradeMap).bindTooltip('T\u00fa');
-      }
-      if (pts.length) tradeMap.fitBounds(pts, { padding: [30, 30], maxZoom: 10 }); else tradeMap.setView([40.3, -3.7], 5);
-      setTimeout(function() { if (tradeMap) tradeMap.invalidateSize(); }, 80);
-      note.textContent = users.length
-        ? 'Toca un c\u00edrculo para ver a qui\u00e9n hay en esa zona (el punto azul eres t\u00fa).' + (noLoc ? ' ' + noLoc + ' sin ubicaci\u00f3n: m\u00edralos en Lista.' : '')
-        : 'Todav\u00eda no hay otros usuarios con cartas publicadas.';
-    }).catch(function(err) {
-      note.textContent = 'No se pudo cargar el mapa (' + (err && err.message ? err.message : 'error') + '). Prueba con la pesta\u00f1a Lista.';
+    }).catch(function(e) {
+      if (my !== tradeToken_) return;
+      if (tradeAuthFailed(e)) return;
+      status.textContent = e.message; status.classList.add('is-error');
     });
   }
 
-  // --- Lista ---
-  function renderTradeListSection(content) {
-    var search = tradeField(content, 'Buscar carta, nombre o zona', '', 'search');
-    var listEl = shopEl('div'); content.appendChild(listEl);
-    var timer = null;
-    function load() {
-      listEl.innerHTML = '';
-      listEl.appendChild(shopEl('p', 'stats-empty', 'Cargando\u2026'));
-      tradeLoadUsers(search.value.trim()).then(function(users) {
-        listEl.innerHTML = '';
-        if (!users.length) { listEl.appendChild(shopEl('p', 'stats-empty', 'No hay usuarios que coincidan todav\u00eda.')); return; }
-        users.forEach(function(u) { listEl.appendChild(tradeUserRow(u)); });
-      }).catch(function(err) {
-        listEl.innerHTML = '';
-        listEl.appendChild(shopEl('p', 'tcg-add-status is-error', 'No se pudo cargar: ' + (err && err.message ? err.message : 'error')));
+  function renderTradePeople(content) {
+    var my = tradeToken_, timer = null;
+    var search = tradeField(content, 'Buscar por alias', '', 24);
+    search.type = 'search';
+    var status = tradeNote(content, 'Cargando\u2026');
+    var list = shopEl('div'); content.appendChild(list);
+    function load(q) {
+      tradeApi('/users?q=' + encodeURIComponent(q || ''), 'GET').then(function(d) {
+        if (my !== tradeToken_) return;
+        list.innerHTML = '';
+        var us = d.users || [];
+        status.classList.remove('is-error');
+        status.textContent = us.length ? us.length + ' persona' + (us.length === 1 ? '' : 's') : (q ? 'Nadie con ese alias.' : 'Todav\u00eda no hay nadie m\u00e1s con una lista publicada.');
+        us.forEach(function(u) {
+          list.appendChild(tradeRow(u.alias, '', ['Ofrece ' + u.offers + ' \u00b7 Busca ' + u.wants + ' \u00b7 ' + tradeTime(u.updated)], function() { renderTradeUser(u.id, 'people'); }));
+        });
+      }).catch(function(e) {
+        if (my !== tradeToken_) return;
+        if (tradeAuthFailed(e)) return;
+        status.textContent = e.message; status.classList.add('is-error');
       });
     }
-    search.addEventListener('input', function() { clearTimeout(timer); timer = setTimeout(load, 350); });
-    load();
+    search.addEventListener('input', function() { clearTimeout(timer); timer = setTimeout(function() { load(search.value.trim()); }, 350); });
+    load('');
   }
 
-  // --- Mensajes ---
-  function renderTradeChatsSection(content) {
-    var listEl = shopEl('div'); content.appendChild(listEl);
-    listEl.appendChild(shopEl('p', 'stats-empty', 'Cargando\u2026'));
-    tradeApi('/inbox', 'GET').then(function(d) {
-      listEl.innerHTML = '';
-      var chats = d.chats || [];
-      if (!chats.length) { listEl.appendChild(shopEl('p', 'stats-empty', 'A\u00fan no tienes conversaciones. Abre un usuario del mapa o de la lista y pulsa \u00abEnviar mensaje\u00bb.')); return; }
-      chats.forEach(function(c) {
-        var row = shopEl('button', 'trade-row'); row.type = 'button';
-        var col = shopEl('span'); col.style.flex = '1'; col.style.minWidth = '0';
-        col.appendChild(shopEl('b', null, c.name));
-        var last = (c.mine ? 'T\u00fa: ' : '') + c.text;
-        col.appendChild(shopEl('small', null, (last.length > 60 ? last.slice(0, 60) + '\u2026' : last) + ' \u00b7 ' + tradeTime(c.ts)));
-        row.appendChild(col);
-        if (c.unread) row.appendChild(shopEl('span', 'trade-unread', String(c.unread)));
-        row.addEventListener('click', function() { openTradeChat(c.id, c.name, 'chats'); });
-        listEl.appendChild(row);
-      });
-    }).catch(function(err) {
-      listEl.innerHTML = '';
-      listEl.appendChild(shopEl('p', 'tcg-add-status is-error', 'No se pudo cargar: ' + (err && err.message ? err.message : 'error')));
-    });
-  }
-  function openTradeChat(id, name, from) {
-    tradeClear();
-    var head = shopEl('div', 'trade-head');
-    head.appendChild(tradeButton('\u2039 Volver', 'shop-chip', function() { renderTradeMain(from || 'chats'); tradeRefreshUnread(); }));
-    head.appendChild(shopEl('b', 'trade-head-title', name));
-    head.appendChild(tradeButton('Ver cartas', 'shop-chip', function() { renderTradeUser(id, from || 'chats'); }));
-    tradeRootEl.appendChild(head);
-    var box = shopEl('div', 'trade-chat'); tradeRootEl.appendChild(box);
-    var msg = tradeMsgEl(); tradeRootEl.appendChild(msg);
-    var row = shopEl('div', 'trade-send');
-    var inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 500; inp.placeholder = 'Escribe un mensaje\u2026'; inp.autocomplete = 'off';
-    var send = tradeButton('Enviar', 'shop-refresh-btn', doSend);
-    row.appendChild(inp); row.appendChild(send); tradeRootEl.appendChild(row);
-    tradeRootEl.appendChild(shopEl('p', 'backup-desc', 'S\u00e9 amable y no compartas datos personales. Para intercambiar, quedad en un sitio p\u00fablico.'));
-    var empty = shopEl('p', 'stats-empty', 'Todav\u00eda no hay mensajes. Saluda y propone un intercambio.');
-    box.appendChild(empty);
-    var lastId = 0, first = true;
-    function addMsgs(list) {
-      if (!list.length) return;
-      if (empty.parentNode) empty.parentNode.removeChild(empty);
-      var nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-      list.forEach(function(m) {
-        var b = shopEl('div', 'trade-msg ' + (m.mine ? 'mine' : 'theirs'));
-        b.appendChild(shopEl('span', null, m.text));
-        b.appendChild(shopEl('small', null, tradeTime(m.ts)));
-        box.appendChild(b);
-        lastId = Math.max(lastId, m.id);
-      });
-      if (nearBottom || first) box.scrollTop = box.scrollHeight;
-    }
-    function poll() {
-      return tradeApi('/chat/' + encodeURIComponent(id) + '?after=' + lastId, 'GET').then(function(d) {
-        addMsgs(d.messages || []); first = false; tradeRefreshUnread();
-      }).catch(function(err) { tradeShowMsg(msg, err && err.message ? err.message : 'error', true); });
-    }
-    function doSend() {
-      var t = inp.value.trim();
-      if (!t) return;
-      send.disabled = true;
-      tradeApi('/msg', 'POST', { to: id, text: t }).then(function() { inp.value = ''; tradeShowMsg(msg, '', false); return poll(); })
-        .catch(function(e) { tradeShowMsg(msg, e && e.message ? e.message : 'error', true); })
-        .then(function() { send.disabled = false; inp.focus(); });
-    }
-    inp.addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); doSend(); } });
-    poll();
-    tradeChatTimer = setInterval(function() { if (!document.hidden) poll(); }, 4000);
-  }
-
-  // --- Ficha de otro usuario ---
-  function tradeCardGrid(cards, kind) {
-    var grid = shopEl('div', 'dups-grid');
-    cards.forEach(function(c) {
-      var hit = kind === 'dup' ? (tcgSaved.has(c.cid) && !tcgOwned.has(c.cid)) : (tcgOwned.has(c.cid) && tcgQuantityOf(c.cid) > 1);
-      var card = shopEl('div', 'dups-card' + (hit ? ' trade-card-hit' : ''));
-      if (kind === 'dup') card.appendChild(shopEl('span', 'dups-qty', '\u00d7' + c.qty));
-      if (c.img && /^https:\/\//i.test(c.img)) {
-        var im = document.createElement('img');
-        im.src = c.img; im.alt = ''; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer';
-        card.appendChild(im);
-      } else card.appendChild(shopEl('div', 'dups-ph'));
-      card.appendChild(shopEl('div', 'dups-name', c.name || ''));
-      card.appendChild(shopEl('div', 'dups-set', (c.setname || '') + (c.num ? ' \u00b7 #' + c.num : '')));
-      grid.appendChild(card);
-    });
-    return grid;
-  }
   function renderTradeUser(id, from) {
-    tradeClear();
-    tradeRootEl.appendChild(tradeBackRow(function() { renderTradeMain(from || 'map'); }));
-    var holder = shopEl('div'); tradeRootEl.appendChild(holder);
-    holder.appendChild(shopEl('p', 'stats-empty', 'Cargando\u2026'));
+    var my = tradeToken_ + 1; tradeLeave(); my = tradeToken_; tradeClear();
+    var head = shopEl('div', 'trade-head');
+    head.appendChild(tradeButton('\u2039 Volver', 'shop-chip', function() { renderTradeMain(from || 'match'); }));
+    tradeRootEl.appendChild(head);
+    var box = shopEl('div'); tradeRootEl.appendChild(box);
+    var status = tradeNote(box, 'Cargando\u2026');
     tradeApi('/user/' + encodeURIComponent(id), 'GET').then(function(u) {
-      holder.innerHTML = '';
-      holder.appendChild(shopEl('div', 'trade-h', u.name));
-      holder.appendChild(shopEl('p', 'backup-desc', u.zone + ' \u00b7 actualizado ' + huchaRelativeTime(u.updated)));
-      var actions = shopEl('div', 'trade-actions');
-      actions.appendChild(tradeButton('Enviar mensaje', 'shop-refresh-btn', function() { openTradeChat(u.id, u.name, from || 'map'); }));
-      var href = tradeSafeLink(u.link);
-      if (href) {
-        var a = shopEl('a', 'shop-chip', 'Contacto externo');
-        a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        actions.appendChild(a);
+      if (my !== tradeToken_) return;
+      box.innerHTML = '';
+      var hero = shopEl('div', 'trade-hero');
+      hero.appendChild(shopEl('h2', null, u.alias));
+      hero.appendChild(tradeContactEl(u.contact));
+      hero.appendChild(shopEl('p', null, 'Lista actualizada ' + tradeTime(u.updated) + '.'));
+      box.appendChild(hero);
+      var myWants = {}, myOffers = {};
+      tradeWantsList().forEach(function(c) { myWants[c.id] = true; });
+      tradeOfferList().forEach(function(c) { myOffers[c.id] = true; });
+      var have = u.offers.filter(function(c) { return myWants[c.id]; });
+      var want = u.wants.filter(function(c) { return myOffers[c.id]; });
+      var haveSet = {}, wantSet = {};
+      have.forEach(function(c) { haveSet[c.id] = true; }); want.forEach(function(c) { wantSet[c.id] = true; });
+      function section(title, cards, hit) {
+        if (!cards.length) return;
+        box.appendChild(shopEl('h3', 'trade-h', title + ' (' + cards.length + ')'));
+        box.appendChild(tradeGrid(cards, hit));
       }
-      var msg = tradeMsgEl();
-      actions.appendChild(tradeButton('Bloquear', 'shop-chip', function() {
-        if (!confirm('\u00bfBloquear a ' + u.name + '? Dejar\u00e9is de veros.')) return;
-        tradeApi('/block', 'POST', { id: u.id }).then(function() { renderTradeMain(from || 'map'); }).catch(function(e) { tradeShowMsg(msg, e.message, true); });
-      }));
-      actions.appendChild(tradeButton('Denunciar', 'shop-chip', function() {
-        var reason = prompt('\u00bfQu\u00e9 ha pasado?');
-        if (reason === null) return;
-        tradeApi('/report', 'POST', { id: u.id, reason: reason }).then(function() { alert('Gracias. Se ha enviado la denuncia y se le ha bloqueado.'); renderTradeMain(from || 'map'); }).catch(function(e) { tradeShowMsg(msg, e.message, true); });
-      }));
-      holder.appendChild(actions); holder.appendChild(msg);
-      var dups = (u.cards || []).filter(function(c) { return c.kind === 'dup'; });
-      var wants = (u.cards || []).filter(function(c) { return c.kind === 'want'; });
-      holder.appendChild(shopEl('div', 'trade-h', 'Tiene repetidas (' + dups.length + ')'));
-      holder.appendChild(dups.length ? tradeCardGrid(dups, 'dup') : shopEl('p', 'stats-empty', 'Ninguna publicada.'));
-      holder.appendChild(shopEl('div', 'trade-h', 'Busca (' + wants.length + ')'));
-      holder.appendChild(wants.length ? tradeCardGrid(wants, 'want') : shopEl('p', 'stats-empty', 'Ninguna publicada.'));
-      holder.appendChild(shopEl('p', 'backup-desc', 'Las cartas con borde de color son las que te interesan a ti o a ellos.'));
-    }).catch(function(err) {
-      holder.innerHTML = '';
-      holder.appendChild(shopEl('p', 'tcg-add-status is-error', err && err.message ? err.message : 'error'));
+      section('Tiene lo que buscas', have, haveSet);
+      section('Busca lo que ofreces', want, wantSet);
+      section('Resto de cartas que ofrece', u.offers.filter(function(c) { return !haveSet[c.id]; }), null);
+      section('Resto de cartas que busca', u.wants.filter(function(c) { return !wantSet[c.id]; }), null);
+      if (!u.offers.length && !u.wants.length) box.appendChild(tradeNote(box, 'Esta persona no tiene cartas publicadas ahora mismo.'));
+    }).catch(function(e) {
+      if (my !== tradeToken_) return;
+      if (tradeAuthFailed(e)) return;
+      status.textContent = e.message; status.classList.add('is-error');
     });
   }
 
-  // --- Mis cartas y perfil ---
-  function renderTradeMineSection(content) {
-    var dupsN = tcgDuplicateIds().length, wantsN = tradeWantsList().length;
-    content.appendChild(shopEl('p', 'backup-desc', 'Tienes ' + dupsN + (dupsN === 1 ? ' carta repetida' : ' cartas repetidas') + ' y ' + wantsN + (wantsN === 1 ? ' guardada que te falta' : ' guardadas que te faltan') + '.'));
-    content.appendChild(shopEl('p', 'backup-desc', tradeCfg.hidden ? 'Ahora mismo est\u00e1s oculto: nadie te ve en el mapa ni en la lista.' : 'Tus repetidas se publican solas al abrir esta pesta\u00f1a, as\u00ed los dem\u00e1s ven siempre lo \u00faltimo. Las guardadas del TCG que te faltan salen como \u00abbusco\u00bb.'));
-    var msg = tradeMsgEl();
-    var actions = shopEl('div', 'trade-actions');
-    actions.appendChild(tradeButton('Ver y compartir mis repetidas', 'shop-refresh-btn', function() { openDupsPopup(); }));
-    var upd = tradeButton('Actualizar ahora', 'shop-chip', function() {
-      upd.disabled = true; tradeShowMsg(msg, 'Publicando\u2026', false);
-      tradePublishCore(function(d, n) { tradeShowMsg(msg, 'Preparando repetidas\u2026 (' + d + ' / ' + n + ')', false); }).then(function(d) {
-        tradeCfg.hidden = false; saveTradeCfg();
-        tradeShowMsg(msg, 'Publicado: ' + d.dups + ' repetidas y ' + d.wants + ' buscadas.', false);
-      }).catch(function(e) { tradeShowMsg(msg, 'No se pudo publicar: ' + (e && e.message ? e.message : 'error'), true); }).then(function() { upd.disabled = false; });
+  function renderTradeMine(content) {
+    var my = tradeToken_;
+    var hero = shopEl('div', 'trade-hero');
+    hero.appendChild(shopEl('h2', null, tradeCfg.alias || 'Mi perfil'));
+    var info = shopEl('p', null, 'Preparando tu lista\u2026');
+    hero.appendChild(info);
+    var msg = shopEl('p', 'tcg-add-status', ''); msg.hidden = true;
+    function say(t, err) { msg.textContent = t; msg.classList.toggle('is-error', !!err); msg.hidden = !t; }
+
+    var contact = tradeField(hero, 'Contacto opcional (ej. Instagram @usuario)', tradeCfg.contact, 120);
+    hero.appendChild(tradeButton('Guardar contacto', 'shop-chip', function() {
+      var v = contact.value.trim();
+      tradeApi('/me', 'PUT', { contact: v }).then(function() { tradeCfg.contact = v; saveTradeCfg(); say('Contacto guardado.'); })
+        .catch(function(e) { if (!tradeAuthFailed(e)) say(e.message, true); });
+    }));
+    var lab = shopEl('label', 'toggle'); lab.style.margin = '12px 0 4px'; lab.style.display = 'flex'; lab.style.gap = '8px'; lab.style.alignItems = 'center';
+    var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = !tradeCfg.hidden;
+    lab.appendChild(cb); lab.appendChild(shopEl('span', 'toggle-label', 'Mi lista es visible para los dem\u00e1s'));
+    cb.addEventListener('change', function() {
+      var hidden = !cb.checked;
+      tradeApi('/me', 'PUT', { hidden: hidden }).then(function() { tradeCfg.hidden = hidden; saveTradeCfg(); say(hidden ? 'Tu lista est\u00e1 oculta: nadie podr\u00e1 verla.' : 'Tu lista vuelve a ser visible.'); })
+        .catch(function(e) { cb.checked = !cb.checked; if (!tradeAuthFailed(e)) say(e.message, true); });
     });
-    actions.appendChild(upd);
-    actions.appendChild(tradeButton('Mi perfil', 'shop-chip', renderTradeProfile));
-    content.appendChild(actions); content.appendChild(msg);
-  }
-  function renderTradeProfile() {
-    tradeClear();
-    tradeRootEl.appendChild(tradeBackRow(function() { renderTradeMain('mine'); }));
-    tradeRootEl.appendChild(shopEl('div', 'trade-h', 'Mi perfil'));
-    var name = tradeField(tradeRootEl, 'Tu nombre o apodo', tradeCfg.name);
-    var zone = tradeField(tradeRootEl, 'Tu ciudad o barrio', tradeCfg.zone);
-    var contact = tradeField(tradeRootEl, 'Contacto externo (opcional)', tradeCfg.contact);
-    var msg = tradeMsgEl();
-    function save(pos) {
-      var z = zone.value.trim();
-      if (!name.value.trim() || !z) { tradeShowMsg(msg, 'Pon tu nombre y tu zona.', true); return; }
-      tradeShowMsg(msg, 'Guardando\u2026', false);
-      var existing = typeof tradeCfg.lat === 'number' ? { lat: tradeCfg.lat, lon: tradeCfg.lon } : null;
-      var posP = pos ? Promise.resolve(pos) : (z !== tradeCfg.zone || !existing ? tradeGeocode(z).then(function(g) { return g || existing; }) : Promise.resolve(existing));
-      posP.then(function(p) {
-        return tradeRegisterCall(tradeBase(), tradeCfg.token, name.value.trim(), z, contact.value.trim(), '', p).then(function() {
-          tradeCfg.name = name.value.trim(); tradeCfg.zone = z; tradeCfg.contact = contact.value.trim();
-          tradeCfg.lat = p ? p.lat : null; tradeCfg.lon = p ? p.lon : null; saveTradeCfg();
-          tradeShowMsg(msg, 'Guardado.', false);
-        });
-      }).catch(function(e) { tradeShowMsg(msg, e && e.message ? e.message : 'error', true); });
-    }
+    hero.appendChild(lab);
     var actions = shopEl('div', 'trade-actions');
-    actions.appendChild(tradeButton('Guardar cambios', 'shop-refresh-btn', function() { save(null); }));
-    actions.appendChild(tradeButton('Usar mi ubicaci\u00f3n', 'shop-chip', function() {
-      tradeLocate().then(function(p) { save(p); }).catch(function(e) { tradeShowMsg(msg, e.message, true); });
+    var pub = tradeButton('Publicar ahora', 'shop-refresh-btn', function() {
+      pub.disabled = true; say('Publicando\u2026');
+      tradeCfg.sig = '';
+      tradePublish(function(d, t) { say('Preparando cartas ' + d + '/' + t + '\u2026'); }).then(function(c) {
+        pub.disabled = false; say('Lista publicada: ' + c.offers.length + ' ofrecidas y ' + c.wants.length + ' buscadas.'); fill(c);
+      }).catch(function(e) { pub.disabled = false; if (!tradeAuthFailed(e)) say(e.message, true); });
+    });
+    actions.appendChild(pub);
+    actions.appendChild(tradeButton('Copiar c\u00f3digo de recuperaci\u00f3n', 'shop-chip', function() {
+      var t = tradeCfg.token;
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function() { say('C\u00f3digo copiado. Gu\u00e1rdalo: sirve para recuperar tu perfil en otro m\u00f3vil.'); }, function() { window.prompt('Tu c\u00f3digo de recuperaci\u00f3n:', t); });
+      else window.prompt('Tu c\u00f3digo de recuperaci\u00f3n:', t);
     }));
-    tradeRootEl.appendChild(actions);
-    var actions2 = shopEl('div', 'trade-actions');
-    actions2.appendChild(tradeButton(tradeCfg.hidden ? 'Volver a aparecer' : 'Ocultarme', 'shop-chip', function() {
-      var nowHidden = !tradeCfg.hidden;
-      tradeApi('/visibility', 'POST', { public: !nowHidden }).then(function() {
-        tradeCfg.hidden = nowHidden; if (!nowHidden) tradeCfg.sig = ''; saveTradeCfg();
-        renderTradeProfile();
-        if (!nowHidden) tradeAutoPublish();
-      }).catch(function(e) { tradeShowMsg(msg, e.message, true); });
+    hero.appendChild(actions);
+    hero.appendChild(msg);
+    content.appendChild(hero);
+    var lists = shopEl('div'); content.appendChild(lists);
+
+    var del = shopEl('div', 'trade-actions');
+    del.appendChild(tradeButton('Borrar mi perfil', 'shop-chip', function() {
+      if (!window.confirm('\u00bfBorrar tu perfil y tus listas del servidor? Esto no afecta a tu colecci\u00f3n.')) return;
+      tradeApi('/me', 'DELETE').then(function() { tradeForget(); renderTradeWelcome(); })
+        .catch(function(e) { if (!tradeAuthFailed(e)) say(e.message, true); });
     }));
-    actions2.appendChild(tradeButton('Borrar mi perfil y mis datos', 'shop-chip', function() {
-      if (!confirm('Se borrar\u00e1n tu perfil, tus cartas publicadas y tus mensajes del servidor. \u00bfSeguro?')) return;
-      tradeApi('/me', 'DELETE').then(function() {
-        tradeCfg.token = ''; tradeCfg.id = ''; tradeCfg.sig = ''; tradeCfg.lat = null; tradeCfg.lon = null; tradeCfg.hidden = false;
-        saveTradeCfg(); tradeUnread = 0; tradeUpdateBadges();
-        renderTradeWelcome();
-      }).catch(function(e) { tradeShowMsg(msg, e.message, true); });
-    }));
-        tradeRootEl.appendChild(shopEl('div', 'trade-h', 'Notificaciones'));
-    tradeRootEl.appendChild(shopEl('p', 'backup-desc', 'Te avisamos en el m\u00f3vil cuando alguien te escriba un mensaje, aunque la app est\u00e9 cerrada. En iPhone hay que a\u00f1adir la app a la pantalla de inicio y abrirla desde ah\u00ed.'));
-    var pushMsgEl = tradeMsgEl();
-    var pushActions = shopEl('div', 'trade-actions');
-    function tradePushSupported() {
-      return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    content.appendChild(del);
+
+    function fill(c) {
+      if (my !== tradeToken_) return;
+      lists.innerHTML = '';
+      info.textContent = 'Ofrezco: ' + c.offers.length + ' \u00b7 Busco: ' + c.wants.length + (tradeCfg.pubAt ? ' \u00b7 Publicado ' + tradeTime(tradeCfg.pubAt) : '');
+      lists.appendChild(shopEl('h3', 'trade-h', 'Ofrezco (' + c.offers.length + ')'));
+      lists.appendChild(c.offers.length ? tradeGrid(c.offers) : shopEl('p', 'tcg-add-status', 'Sin cartas que ofrecer. Aparecen aqu\u00ed tus repetidas o las copias que marques para cambio.'));
+      lists.appendChild(shopEl('h3', 'trade-h', 'Busco (' + c.wants.length + ')'));
+      lists.appendChild(c.wants.length ? tradeGrid(c.wants) : shopEl('p', 'tcg-add-status', 'Sin cartas buscadas. Guarda cartas en la secci\u00f3n TCG y aparecer\u00e1n aqu\u00ed.'));
     }
-    function tradeB64ToBytes(b64) {
-      var str = atob((b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
-      var out = new Uint8Array(str.length);
-      for (var i = 0; i < str.length; i++) out[i] = str.charCodeAt(i);
-      return out;
-    }
-    function tradeEnablePush() {
-      if (!tradePushSupported()) return Promise.reject(new Error('Este navegador no admite notificaciones push. En iPhone, a\u00f1ade la app a la pantalla de inicio.'));
-      return Notification.requestPermission().then(function(perm) {
-        if (perm !== 'granted') throw new Error('No se concedi\u00f3 el permiso de notificaciones.');
-        return navigator.serviceWorker.register('sw.js');
-      }).then(function() { return navigator.serviceWorker.ready; })
-      .then(function(reg) {
-        return tradeApi('/push-key', 'GET').then(function(d) {
-          if (!d || !d.key) throw new Error('El servidor no tiene push configurado.');
-          return window.pokeSharedPushSub(reg, tradeB64ToBytes(d.key));
-        });
-      }).then(function(sub) {
-        return tradeApi('/push-subscribe', 'POST', { subscription: sub.toJSON() }).then(function(r) {
-          if (typeof window.pokeAvisosSyncSub === 'function') window.pokeAvisosSyncSub(sub).catch(function() {});
-          return r;
-        });
-      });
-    }
-    function tradeDisablePush() {
-      if (!tradePushSupported()) return Promise.resolve();
-      return navigator.serviceWorker.getRegistration().then(function(reg) {
-        if (!reg) return null;
-        return reg.pushManager.getSubscription();
-      }).then(function(sub) {
-        if (!sub) return null;
-        // Solo se da de baja en el Worker de intercambios: la suscripción del móvil la comparten
-        // también los avisos de precio, así que no se borra aquí.
-        return tradeApi('/push-unsubscribe', 'POST', { endpoint: sub.endpoint });
-      });
-    }
-    pushActions.appendChild(tradeButton('Activar notificaciones de mensajes', 'shop-refresh-btn', function() {
-      tradeShowMsg(pushMsgEl, 'Activando\u2026', false);
-      tradeEnablePush().then(function() {
-        tradeShowMsg(pushMsgEl, 'Notificaciones activadas en este dispositivo.', false);
-      }).catch(function(e) {
-        tradeShowMsg(pushMsgEl, e && e.message ? e.message : 'No se pudo activar.', true);
-      });
-    }));
-    pushActions.appendChild(tradeButton('Probar notificaci\u00f3n', 'shop-chip', function() {
-      tradeShowMsg(pushMsgEl, 'Enviando prueba\u2026', false);
-      tradeApi('/push-test', 'POST', {}).then(function() {
-        tradeShowMsg(pushMsgEl, 'Prueba enviada. Mira las notificaciones del m\u00f3vil.', false);
-      }).catch(function(e) {
-        tradeShowMsg(pushMsgEl, e && e.message ? e.message : 'Error al enviar la prueba.', true);
-      });
-    }));
-    pushActions.appendChild(tradeButton('Desactivar en este dispositivo', 'shop-chip', function() {
-      tradeDisablePush().then(function() {
-        tradeShowMsg(pushMsgEl, 'Notificaciones desactivadas en este dispositivo.', false);
-      }).catch(function(e) {
-        tradeShowMsg(pushMsgEl, e && e.message ? e.message : 'Error.', true);
-      });
-    }));
-    tradeRootEl.appendChild(pushActions);
-    tradeRootEl.appendChild(pushMsgEl);
-    tradeRootEl.appendChild(actions2); tradeRootEl.appendChild(msg);
+    tradeBuildLists().then(function(c) { fill(c); return tradeAutoPublish(); })
+      .then(function() { if (my === tradeToken_ && tradeCache) fill(tradeCache); })
+      .catch(function(e) { if (my !== tradeToken_) return; if (!tradeAuthFailed(e)) { info.textContent = 'No se pudo preparar tu lista.'; say(e.message, true); } });
   }
 
   function tradeOnEnter() {
     if (!tradeRegistered()) { renderTradeWelcome(); return; }
-    renderTradeMain(tradeSection || 'map');
-    tradeAutoPublish();
-    tradeRefreshUnread();
+    renderTradeMain(tradeSection || 'match');
   }
 
   // CSV de repetidas pensado para Google Sheets: la primera columna lleva =IMAGE(url), así que al
@@ -8833,6 +8704,7 @@ html[data-style="menta"] .shop-chip{border-radius:999px;background:#fff;box-shad
     tcgLightboxImg.src = entry.image || '';
     tcgLightboxImg.alt = entry.displayName || '';
     tcgLightboxEl.hidden = false;
+    try { if (window.pcHolo) window.pcHolo.reset(); } catch (e) {}
 
     tcgLightboxNameEl.textContent = entry.displayName || '';
     tcgLightboxMetaEl.textContent = (entry.setName || 'Añadida a mano') + (entry.number ? ' \u00b7 #' + entry.number : '');
